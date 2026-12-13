@@ -1,6 +1,9 @@
-import { LayoutDashboard, Menu, Target, X, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Target, X, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useLogout } from '@/features/auth/hooks/useAuthMutations';
+import { Button } from '@/shared/components/Button';
 import { cn } from '@/shared/utils/cn';
 
 interface NavItem {
@@ -48,18 +51,46 @@ function Brand() {
   );
 }
 
+function UserPanel() {
+  const { user } = useAuth();
+  const logout = useLogout();
+
+  return (
+    <div className="border-t border-slate-200 pt-4">
+      <p className="truncate px-3 text-sm font-medium text-slate-900">
+        {user?.name ?? user?.email}
+      </p>
+      {user?.name && <p className="truncate px-3 text-xs text-slate-500">{user.email}</p>}
+      <Button
+        variant="ghost"
+        loading={logout.isPending}
+        onClick={() => {
+          logout.mutate();
+        }}
+        className="mt-2 w-full justify-start"
+      >
+        <LogOut className="size-4" aria-hidden="true" />
+        Sign out
+      </Button>
+    </div>
+  );
+}
+
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[16rem_1fr]">
-      <aside className="hidden border-r border-slate-200 bg-white p-4 md:block">
-        <div className="mb-6 px-3 py-2">
-          <Brand />
+      <aside className="hidden flex-col justify-between border-r border-slate-200 bg-white p-4 md:flex">
+        <div>
+          <div className="mb-6 px-3 py-2">
+            <Brand />
+          </div>
+          <nav aria-label="Main navigation">
+            <NavLinks />
+          </nav>
         </div>
-        <nav aria-label="Main navigation">
-          <NavLinks />
-        </nav>
+        <UserPanel />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -90,6 +121,9 @@ export function AppShell() {
                 setMenuOpen(false);
               }}
             />
+            <div className="mt-3">
+              <UserPanel />
+            </div>
           </nav>
         </header>
 

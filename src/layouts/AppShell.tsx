@@ -1,0 +1,102 @@
+import { LayoutDashboard, Menu, Target, X, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { cn } from '@/shared/utils/cn';
+
+interface NavItem {
+  label: string;
+  to: string;
+  icon: LucideIcon;
+  end?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [{ label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true }];
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <ul className="space-y-1">
+      {NAV_ITEMS.map(({ label, to, icon: Icon, end }) => (
+        <li key={to}>
+          <NavLink
+            to={to}
+            end={end}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+              )
+            }
+          >
+            <Icon className="size-5" aria-hidden="true" />
+            {label}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+      <Target className="size-6 text-indigo-600" aria-hidden="true" />
+      Habit Tracker
+    </div>
+  );
+}
+
+export function AppShell() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen md:grid md:grid-cols-[16rem_1fr]">
+      <aside className="hidden border-r border-slate-200 bg-white p-4 md:block">
+        <div className="mb-6 px-3 py-2">
+          <Brand />
+        </div>
+        <nav aria-label="Main navigation">
+          <NavLinks />
+        </nav>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white md:hidden">
+          <div className="flex items-center justify-between px-4 py-3">
+            <Brand />
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => {
+                setMenuOpen((open) => !open);
+              }}
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
+          <nav
+            id="mobile-nav"
+            aria-label="Mobile navigation"
+            hidden={!menuOpen}
+            className="border-t border-slate-200 p-3"
+          >
+            <NavLinks
+              onNavigate={() => {
+                setMenuOpen(false);
+              }}
+            />
+          </nav>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

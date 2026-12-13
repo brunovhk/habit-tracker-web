@@ -13,7 +13,10 @@ interface NavItem {
   end?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [{ label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true }];
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true },
+  { label: 'Goals', to: '/goals', icon: Target },
+];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (

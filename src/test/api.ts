@@ -1,5 +1,8 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { User } from '@/features/auth/schemas/auth.schemas';
+import type { CheckIn } from '@/features/check-ins/schemas/check-in.schemas';
+import type { Goal } from '@/features/goals/schemas/goal.schemas';
+import type { GoalStats } from '@/features/stats/schemas/stats.schemas';
 
 export const API_URL = 'http://localhost:3000';
 
@@ -27,3 +30,34 @@ export function signedInHandlers(user: User = testUser): HttpHandler[] {
 export function signedOutHandlers(): HttpHandler[] {
   return [http.post(`${API_URL}/auth/refresh`, () => apiError(401, 'Missing refresh token'))];
 }
+
+export function makeGoal(overrides: Partial<Goal> = {}): Goal {
+  return {
+    id: 'goal-1',
+    title: 'Read for 20 minutes',
+    description: null,
+    timezone: null,
+    isArchived: false,
+    createdAt: '2026-12-01T12:00:00.000Z',
+    updatedAt: '2026-12-01T12:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function makeCheckIn(overrides: Partial<CheckIn> = {}): CheckIn {
+  return {
+    id: 'check-in-1',
+    goalId: 'goal-1',
+    date: '2026-12-01',
+    note: null,
+    createdAt: '2026-12-01T21:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export const emptyStats: GoalStats = {
+  currentStreak: 0,
+  longestStreak: 0,
+  completionRate: 0,
+  totalCheckIns: 0,
+};

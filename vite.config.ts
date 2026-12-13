@@ -20,6 +20,9 @@ export default defineConfig({
         target: API_TARGET,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
+        // The API scopes its refresh cookie to `/auth`; behind the `/api` prefix the browser
+        // would never send it back, so the cookie path is rewritten to match.
+        cookiePathRewrite: { '/auth': '/api/auth' },
       },
     },
   },

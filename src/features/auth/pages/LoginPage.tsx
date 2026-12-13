@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { normalizeError } from '@/core/http/api-error';
 import { Button } from '@/shared/components/Button';
 import { TextField } from '@/shared/components/TextField';
-import { FormError } from '../components/FormError';
+import { FormError } from '@/shared/components/FormError';
 import { useLogin } from '../hooks/useAuthMutations';
 import { loginSchema, type LoginValues } from '../schemas/auth.schemas';
 

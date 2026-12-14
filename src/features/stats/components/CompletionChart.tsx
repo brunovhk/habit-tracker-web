@@ -64,23 +64,26 @@ export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) 
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>Completion rate per goal</caption>
-        <thead>
-          <tr>
-            <th scope="col">Goal</th>
-            <th scope="col">Completion rate</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ranked.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.goal}</th>
-              <td>{row.rate}%</td>
+      {/* A table ignores width/height/overflow, so the visually hidden wrapper must be a div. */}
+      <div className="sr-only">
+        <table>
+          <caption>Completion rate per goal</caption>
+          <thead>
+            <tr>
+              <th scope="col">Goal</th>
+              <th scope="col">Completion rate</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ranked.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.goal}</th>
+                <td>{row.rate}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

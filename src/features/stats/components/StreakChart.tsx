@@ -76,25 +76,28 @@ export function StreakChart({ data }: { data: readonly StreakDatum[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>Current and longest streak per goal, in days</caption>
-        <thead>
-          <tr>
-            <th scope="col">Goal</th>
-            <th scope="col">Current streak</th>
-            <th scope="col">Longest streak</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.goal}</th>
-              <td>{row.current}</td>
-              <td>{row.longest}</td>
+      {/* A table ignores width/height/overflow, so the visually hidden wrapper must be a div. */}
+      <div className="sr-only">
+        <table>
+          <caption>Current and longest streak per goal, in days</caption>
+          <thead>
+            <tr>
+              <th scope="col">Goal</th>
+              <th scope="col">Current streak</th>
+              <th scope="col">Longest streak</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.goal}</th>
+                <td>{row.current}</td>
+                <td>{row.longest}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

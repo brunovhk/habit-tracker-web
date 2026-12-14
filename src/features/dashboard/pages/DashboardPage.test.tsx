@@ -135,6 +135,8 @@ describe('DashboardPage', () => {
     const streaks = await screen.findByRole('table', {
       name: 'Current and longest streak per goal, in days',
     });
+    // A table ignores width and overflow, so it is hidden through a wrapper (else it widens the page).
+    expect(streaks.parentElement).toHaveClass('sr-only');
     const streakRow = within(streaks).getByRole('row', { name: /Read for 20 minutes/ });
     expect(
       within(streakRow)

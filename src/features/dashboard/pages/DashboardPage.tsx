@@ -47,7 +47,7 @@ function greeting(now: Date): string {
 /** One encouraging line about today. A day without a check-in is never framed as a failure. */
 function todayMessage(checked: number, total: number): string {
   if (total > 0 && checked === total) {
-    return 'All done for today. Nice work.';
+    return 'Every goal is checked in. Nice work.';
   }
   const left = total - checked;
   return checked === 0

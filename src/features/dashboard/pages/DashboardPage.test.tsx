@@ -125,6 +125,7 @@ describe('DashboardPage', () => {
     // The request is still in flight and the KPI already moved.
     expect(await (await tile('Checked in today')).findByText('2/2')).toBeInTheDocument();
     expect(screen.getByText('All done for today')).toBeInTheDocument();
+    expect(screen.getByText(/Every goal is checked in\. Nice work\./)).toBeInTheDocument();
     release();
   });
 

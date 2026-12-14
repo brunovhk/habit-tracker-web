@@ -18,9 +18,21 @@ A single-page app for tracking personal habits: create goals, check in once a da
 - **Daily check-ins:** one tap to check in or undo. The screen updates at once and rolls back with a clear message if the server refuses.
 - **Dashboard:** today's check-ins with a progress bar, a streak next to each goal, four summary numbers and two charts (current against longest streak, and completion rate).
 - **Goal page:** current streak, longest streak, completion rate and total check-ins, plus a month calendar you can walk with the arrow keys.
+- **Calendar:** every active goal on one month calendar. Each day shows how many goals were done, and picking a day lets you check in (with an optional note), undo, or fill in a day you forgot.
+- **History:** a timeline of check-ins with their notes, by day, filtered by goal and month, with an "only with notes" switch.
+- **Insights:** how all your goals did together over 1, 3 or 6 months: an activity heatmap, perfect days, completion by weekday and by month, and a ranking of the goals.
+- **Achievements:** milestones for streaks, check-ins, consistency and goals, worked out from your stats, with how far each locked one is.
 - **Timezone-aware:** "today", streaks and the calendar follow each goal's IANA timezone, so the app agrees with the day the server counts.
 - **Offline feedback:** a banner says when the connection drops, and a check-in made offline is sent when it returns.
 - **Accessible:** skip link, visible focus, keyboard-only use, screen reader labels, chart data tables, reduced-motion support and WCAG AA contrast.
+
+| Calendar                                                                         | Insights                                                                                      |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| ![The calendar with every goal and the day panel](docs/screenshots/calendar.png) | ![Insights: heatmap, weekday and monthly charts, goal ranking](docs/screenshots/insights.png) |
+
+| History                                                               | Achievements                                                                             |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![The timeline of check-ins with notes](docs/screenshots/history.png) | ![Achievements with progress towards the locked ones](docs/screenshots/achievements.png) |
 
 | Goal page                                                              | Goals                                            | Sign in                                           | Phone                                                              |
 | ---------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------ |
@@ -88,7 +100,7 @@ src/
   app/        entry, providers (query client, auth, toasts), routes, lazy pages
   core/       HTTP client and interceptors, error normalisation, token store, env validation
   shared/     UI primitives, hooks, date and timezone helpers
-  features/   auth, goals, check-ins, stats, dashboard (api, components, hooks, schemas, pages)
+  features/   auth, goals, check-ins, stats, dashboard, calendar, history, insights, achievements
   layouts/    the app shell, the mobile drawer and the sign-in layout
 e2e/          Playwright tests
 scripts/      the README screenshot script
@@ -96,9 +108,10 @@ scripts/      the README screenshot script
 
 - **Server state lives in TanStack Query**, with one key factory per feature. Nothing from the API is copied into local component state.
 - **Optimistic check-ins:** `onMutate` updates the cache, `onError` rolls back and shows a toast, `onSettled` refreshes the data. A paused request (offline) is resumed by TanStack Query when the connection is back.
+- **Cross-goal views reuse the same cache:** the API lists check-ins per goal and month, so Calendar, History and Insights read them with one query per goal and month, under the same keys as the goal page. A check-in made anywhere updates every view.
 - **Forms** use React Hook Form with Zod schemas, and server validation messages are mapped onto their fields.
 - **Types come from schemas:** API responses are parsed with Zod, so a malformed payload fails loudly instead of leaking `undefined` into the UI.
-- **Code splitting:** every page is a lazy chunk, and the charts (the heaviest dependency) load after the dashboard's numbers. The sign-in page loads about 196 kB of JavaScript (gzip), down from a single 332 kB bundle.
+- **Code splitting:** every page is a lazy chunk, and the charts (the heaviest dependency) load after the dashboard's numbers. The sign-in page loads about 198 kB of JavaScript (gzip), down from a single 332 kB bundle.
 - **Design:** one calm indigo and white style. Inter is served from `public/fonts` (no third-party font host), design tokens live in `src/index.css`, and warm amber is reserved for achievements such as streaks.
 
 ## Security
@@ -118,7 +131,7 @@ npm run test:e2e          # end-to-end tests (Playwright)
 ```
 
 - **Unit and integration tests** run in jsdom with the API mocked by MSW. They cover the silent refresh and concurrent `401`s, the Zod schemas and validation messages, optimistic check-ins and their rollback, the timezone-aware calendar and the streak numbers.
-- **End-to-end tests** drive a real browser. Four specs (`auth`, `goals`, `analytics`, `smoke`) run against the real API; `a11y.spec.ts` uses a mocked API to check keyboard use, focus handling, the mobile drawer and that no page scrolls sideways at 360, 768 and 1280 px.
+- **End-to-end tests** drive a real browser. Five specs (`auth`, `goals`, `analytics`, `explore`, `smoke`) run against the real API; `a11y.spec.ts` uses a mocked API to check keyboard use, focus handling, the mobile drawer and that no page, including the new ones, scrolls sideways at 360, 768 and 1280 px.
 - **The API limits `/auth/*` to 10 requests per minute per address.** Every e2e test registers a user, so start the API used for e2e with a high `AUTH_RATE_LIMIT` (for example `AUTH_RATE_LIMIT=10000` in its `.env`), or run the specs one at a time.
 - If the API is not on port 3000, run `API_PROXY_TARGET=http://localhost:3100 npm run test:e2e`. `E2E_PORT` changes the port of the dev server used by Playwright.
 

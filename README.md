@@ -9,7 +9,7 @@ A single-page app for tracking personal habits: create goals, check in once a da
 
 **TypeScript strict mode, zero `any`.**
 
-![The dashboard: today's check-ins with a progress bar, a stat strip and two charts](docs/screenshots/dashboard.png)
+![Habit Tracker: build habits that stick](docs/social-preview.png)
 
 ## Features
 
@@ -26,6 +26,10 @@ A single-page app for tracking personal habits: create goals, check in once a da
 - **Offline feedback:** a banner says when the connection drops, and a check-in made offline is sent when it returns.
 - **Accessible:** skip link, visible focus, keyboard-only use, screen reader labels, chart data tables, reduced-motion support and WCAG AA contrast.
 
+| Dashboard                                                                                        | Goal page                                                                       |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| ![The dashboard: today's check-ins, a stat strip and two charts](docs/screenshots/dashboard.png) | ![A goal with its streaks and month calendar](docs/screenshots/goal-detail.png) |
+
 | Calendar                                                                         | Insights                                                                                      |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | ![The calendar with every goal and the day panel](docs/screenshots/calendar.png) | ![Insights: heatmap, weekday and monthly charts, goal ranking](docs/screenshots/insights.png) |
@@ -34,9 +38,17 @@ A single-page app for tracking personal habits: create goals, check in once a da
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | ![The timeline of check-ins with notes](docs/screenshots/history.png) | ![Achievements with progress towards the locked ones](docs/screenshots/achievements.png) |
 
-| Goal page                                                              | Goals                                            | Sign in                                           | Phone                                                              |
-| ---------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------ |
-| ![Goal page with the month calendar](docs/screenshots/goal-detail.png) | ![The list of goals](docs/screenshots/goals.png) | ![The sign-in page](docs/screenshots/sign-in.png) | ![The dashboard on a phone](docs/screenshots/dashboard-mobile.png) |
+| Goals                                            | Sign in                                           |
+| ------------------------------------------------ | ------------------------------------------------- |
+| ![The list of goals](docs/screenshots/goals.png) | ![The sign-in page](docs/screenshots/sign-in.png) |
+
+On a phone:
+
+<p>
+  <img src="docs/screenshots/dashboard-mobile.png" alt="The dashboard on a phone" width="260" />
+  <img src="docs/screenshots/calendar-mobile.png" alt="The calendar on a phone" width="260" />
+  <img src="docs/screenshots/menu-mobile.png" alt="The navigation menu on a phone" width="260" />
+</p>
 
 ## Tech stack
 
@@ -78,18 +90,18 @@ The browser only talks to its own origin: the dev server forwards `/api/*` to th
 
 ## Scripts
 
-| Command                                   | What it does                                               |
-| ----------------------------------------- | ---------------------------------------------------------- |
-| `npm run dev`                             | Starts the dev server on port 5173                         |
-| `npm run build`                           | Type-checks and builds the app into `dist/`                |
-| `npm run preview`                         | Serves the production build locally                        |
-| `npm run lint`                            | Runs ESLint                                                |
-| `npm run typecheck`                       | Runs the TypeScript compiler without emitting files        |
-| `npm run format` / `npm run format:check` | Formats the code with Prettier, or only checks it          |
-| `npm test` / `npm run test:watch`         | Runs the unit and integration tests once, or in watch mode |
-| `npm run test:coverage`                   | Runs the tests with a coverage report in `coverage/`       |
-| `npm run test:e2e`                        | Runs the Playwright end-to-end tests                       |
-| `npm run screenshots`                     | Regenerates the images in `docs/screenshots`               |
+| Command                                   | What it does                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Starts the dev server on port 5173                                                    |
+| `npm run build`                           | Type-checks and builds the app into `dist/`                                           |
+| `npm run preview`                         | Serves the production build locally                                                   |
+| `npm run lint`                            | Runs ESLint                                                                           |
+| `npm run typecheck`                       | Runs the TypeScript compiler without emitting files                                   |
+| `npm run format` / `npm run format:check` | Formats the code with Prettier, or only checks it                                     |
+| `npm test` / `npm run test:watch`         | Runs the unit and integration tests once, or in watch mode                            |
+| `npm run test:coverage`                   | Runs the tests with a coverage report in `coverage/`                                  |
+| `npm run test:e2e`                        | Runs the Playwright end-to-end tests                                                  |
+| `npm run screenshots`                     | Regenerates the images in `docs/screenshots` and the banner `docs/social-preview.png` |
 
 ## Architecture
 

@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { socialPreviewHtml } from './social-preview.ts';
 
 // Produces the images used by the README (docs/screenshots). The API is mocked with made-up
 // data, so the pictures are the same on every run and show no real account.
@@ -122,15 +124,21 @@ async function settle(page: Page, extra = 0): Promise<void> {
 }
 
 test.describe('README screenshots', () => {
-  test.use({ viewport: { width: 1280, height: 1000 } });
+  // Twice the pixels, so the images stay sharp when GitHub scales them down.
+  test.use({ viewport: { width: 1280, height: 600 }, deviceScaleFactor: 2 });
+
+  async function shoot(page: Page, name: string, extra = 0): Promise<void> {
+    await settle(page, extra);
+    // The page is as tall as its content, so there is no empty band under the last card.
+    await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+  }
 
   test('dashboard', async ({ page }) => {
     await mockApi(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { name: "Today's check-ins" })).toBeVisible();
     await expect(page.getByRole('img', { name: /current and longest streak/i })).toBeVisible();
-    await settle(page);
-    await page.screenshot({ path: `${OUT}/dashboard.png` });
+    await shoot(page, 'dashboard');
   });
 
   test('goals', async ({ page }) => {
@@ -139,30 +147,21 @@ test.describe('README screenshots', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: 'Read for 20 minutes' }),
     ).toBeVisible();
-    await settle(page);
-    await page.screenshot({
-      path: `${OUT}/goals.png`,
-      clip: { x: 0, y: 0, width: 1280, height: 520 },
-    });
+    await shoot(page, 'goals');
   });
 
   test('goal detail', async ({ page }) => {
     await mockApi(page);
     await page.goto('/goals/g1');
     await expect(page.getByRole('grid')).toBeVisible();
-    await settle(page);
-    await page.screenshot({ path: `${OUT}/goal-detail.png` });
+    await shoot(page, 'goal-detail');
   });
 
   test('calendar', async ({ page }) => {
     await mockApi(page);
     await page.goto('/calendar');
     await expect(page.getByRole('grid', { name: 'Check-ins of all goals' })).toBeVisible();
-    await settle(page);
-    await page.screenshot({
-      path: `${OUT}/calendar.png`,
-      clip: { x: 0, y: 0, width: 1280, height: 820 },
-    });
+    await shoot(page, 'calendar');
   });
 
   test('history', async ({ page }) => {
@@ -170,11 +169,7 @@ test.describe('README screenshots', () => {
     await page.goto('/history');
     await expect(page.getByLabel('Only with notes')).toBeVisible();
     await page.getByLabel('Only with notes').check();
-    await settle(page);
-    await page.screenshot({
-      path: `${OUT}/history.png`,
-      clip: { x: 0, y: 0, width: 1280, height: 640 },
-    });
+    await shoot(page, 'history');
   });
 
   test('insights', async ({ page }) => {
@@ -182,35 +177,47 @@ test.describe('README screenshots', () => {
     await page.goto('/insights');
     await expect(page.getByRole('img', { name: /Activity heatmap/ })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Completion rate per goal' })).toBeAttached();
-    await settle(page, 1500);
-    await page.screenshot({ path: `${OUT}/insights.png`, fullPage: true });
+    await shoot(page, 'insights', 1500);
   });
 
   test('achievements', async ({ page }) => {
     await mockApi(page);
     await page.goto('/achievements');
     await expect(page.getByRole('heading', { name: 'Streaks', level: 2 })).toBeVisible();
+    // The page is long: show the first groups only.
     await settle(page);
-    await page.screenshot({
-      path: `${OUT}/achievements.png`,
-      clip: { x: 0, y: 0, width: 1280, height: 900 },
-    });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.screenshot({ path: `${OUT}/achievements.png` });
   });
 
   test('sign in', async ({ page }) => {
     await mockApi(page, false);
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 720 });
     await settle(page);
-    await page.screenshot({
-      path: `${OUT}/sign-in.png`,
-      clip: { x: 0, y: 0, width: 1280, height: 720 },
-    });
+    await page.screenshot({ path: `${OUT}/sign-in.png` });
+  });
+});
+
+// Runs after the dashboard picture above, which it frames.
+test.describe('social preview', () => {
+  test.use({ viewport: { width: 1280, height: 640 }, deviceScaleFactor: 1 });
+
+  test('banner', async ({ page }) => {
+    await page.setContent(
+      socialPreviewHtml({
+        screenshot: readFileSync(`${OUT}/dashboard.png`).toString('base64'),
+        font: readFileSync('public/fonts/inter-latin-wght-normal.woff2').toString('base64'),
+      }),
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: 'docs/social-preview.png' });
   });
 });
 
 test.describe('README screenshots on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 
   test('dashboard', async ({ page }) => {
     await mockApi(page);
@@ -218,5 +225,23 @@ test.describe('README screenshots on a phone', () => {
     await expect(page.getByRole('heading', { name: "Today's check-ins" })).toBeVisible();
     await settle(page);
     await page.screenshot({ path: `${OUT}/dashboard-mobile.png` });
+  });
+
+  test('calendar', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/calendar');
+    await expect(page.getByRole('grid', { name: 'Check-ins of all goals' })).toBeVisible();
+    await settle(page);
+    await page.screenshot({ path: `${OUT}/calendar-mobile.png` });
+  });
+
+  test('menu', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/insights');
+    await expect(page.getByRole('img', { name: /Activity heatmap/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await settle(page);
+    await page.screenshot({ path: `${OUT}/menu-mobile.png` });
   });
 });

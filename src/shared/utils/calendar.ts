@@ -44,3 +44,18 @@ export function shiftDay(day: string, delta: number): string {
   date.setDate(date.getDate() + delta);
   return format(date, 'yyyy-MM-dd');
 }
+
+/** The weekday of a calendar day, `0` for Sunday to `6` for Saturday. */
+export function weekdayOf(day: string): number {
+  return getDay(new TZDate(`${day}T00:00:00Z`, 'UTC'));
+}
+
+/** The `count` months ending at `month`, oldest first. */
+export function monthsEndingAt(month: string, count: number): string[] {
+  return Array.from({ length: count }, (_, index) => shiftMonth(month, index + 1 - count));
+}
+
+/** `Dec` */
+export function formatShortMonth(month: string): string {
+  return format(startOfMonthUtc(month), 'MMM');
+}

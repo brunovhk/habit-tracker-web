@@ -11,6 +11,13 @@ interface CheckInVariables {
   day: string;
 }
 
+interface CreateVariables extends CheckInVariables {
+  /** Saved with the check-in. */
+  note?: string;
+  /** Send `day` to the API, to check in on a day that is not today. */
+  explicitDate?: boolean;
+}
+
 interface OptimisticContext {
   previous: CheckIn[] | undefined;
 }
@@ -44,17 +51,21 @@ export function useCheckIn(goalId: string, month: string) {
   const queryClient = useQueryClient();
   const queryKey = checkInKeys.list(goalId, month);
 
-  return useMutation<CheckIn, Error, CheckInVariables, OptimisticContext>({
-    // The server decides "today" in the goal's timezone; the client day is display only.
-    mutationFn: () => createCheckIn(goalId),
-    onMutate: async ({ day }) => {
+  return useMutation<CheckIn, Error, CreateVariables, OptimisticContext>({
+    // The server decides "today" in the goal's timezone, so the day is only sent for another day.
+    mutationFn: ({ day, note, explicitDate }) =>
+      createCheckIn(goalId, {
+        ...(explicitDate ? { date: day } : {}),
+        ...(note ? { note } : {}),
+      }),
+    onMutate: async ({ day, note }) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<CheckIn[]>(queryKey);
       const optimistic: CheckIn = {
         id: `${OPTIMISTIC_ID_PREFIX}${day}`,
         goalId,
         date: day,
-        note: null,
+        note: note ?? null,
         createdAt: new Date().toISOString(),
       };
       queryClient.setQueryData<CheckIn[]>(queryKey, (current = []) => [...current, optimistic]);

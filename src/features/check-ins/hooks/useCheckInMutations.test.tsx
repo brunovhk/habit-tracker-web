@@ -72,6 +72,33 @@ describe('useCheckIn (optimistic)', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: statsKeys.detail(GOAL) });
   });
 
+  it('sends the day and the note when checking in on another day', async () => {
+    const { queryClient, wrapper } = setup();
+    let body: unknown;
+    server.use(
+      http.post(`${API_URL}/goals/${GOAL}/check-ins`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(makeCheckIn({ id: 'server-2', date: DAY, note: 'Late' }), {
+          status: 201,
+        });
+      }),
+      http.get(`${API_URL}/goals/${GOAL}/check-ins`, () => HttpResponse.json([earlier])),
+    );
+    const { result } = renderHook(() => useCheckIn(GOAL, MONTH), { wrapper });
+
+    act(() => {
+      result.current.mutate({ day: DAY, note: 'Late', explicitDate: true });
+    });
+
+    await waitFor(() => {
+      expect(queryClient.getQueryData<CheckIn[]>(key)?.at(-1)?.note).toBe('Late');
+    });
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(body).toEqual({ date: DAY, note: 'Late' });
+  });
+
   it('does not send a date, so the server decides today in the goal timezone', async () => {
     const { wrapper } = setup();
     let body: unknown;

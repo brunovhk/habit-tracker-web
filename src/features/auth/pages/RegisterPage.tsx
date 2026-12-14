@@ -1,28 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { mapFieldErrors, normalizeError } from '@/core/http/api-error';
 import { Button } from '@/shared/components/Button';
 import { TextField } from '@/shared/components/TextField';
-import { FormError } from '../components/FormError';
+import { FormError } from '@/shared/components/FormError';
 import { useRegister } from '../hooks/useAuthMutations';
-import { isValidTimezone, registerSchema, type RegisterValues } from '../schemas/auth.schemas';
+import { TimezoneField } from '@/shared/components/TimezoneField';
+import { detectTimezone } from '@/shared/utils/timezones';
+import { registerSchema, type RegisterValues } from '../schemas/auth.schemas';
 
 const FIELDS = ['name', 'email', 'password', 'timezone'] as const;
-
-function detectTimezone(): string {
-  const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return isValidTimezone(detected) ? detected : 'UTC';
-}
 
 export function RegisterPage() {
   const registerAccount = useRegister();
   const [formError, setFormError] = useState<string | null>(null);
-  const timezones = useMemo(() => {
-    const supported = Intl.supportedValuesOf('timeZone');
-    return supported.includes('UTC') ? supported : ['UTC', ...supported];
-  }, []);
   const {
     register,
     handleSubmit,
@@ -107,19 +100,11 @@ export function RegisterPage() {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <TextField
-          label="Timezone"
-          list="timezones"
-          autoComplete="off"
+        <TimezoneField
           hint="Your check-in days follow this timezone."
           error={errors.timezone?.message}
           {...register('timezone')}
         />
-        <datalist id="timezones">
-          {timezones.map((timezone) => (
-            <option key={timezone} value={timezone} />
-          ))}
-        </datalist>
         <Button type="submit" loading={registerAccount.isPending} className="w-full">
           Create account
         </Button>

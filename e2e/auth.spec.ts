@@ -1,23 +1,8 @@
-import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { PASSWORD, register, uniqueEmail } from './helpers.ts';
 
 // These flows talk to a real habit-tracker-api on http://localhost:3000 through the
 // Vite dev proxy, so the HttpOnly refresh cookie is exercised end to end.
-
-const PASSWORD = 'a-long-passphrase';
-
-function uniqueEmail(): string {
-  return `${randomUUID()}@e2e.example.com`;
-}
-
-async function register(page: Page, email: string): Promise<void> {
-  await page.goto('/register');
-  await page.getByLabel('Name (optional)').fill('E2E User');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByLabel('Confirm password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-}
 
 test.describe('authentication', () => {
   test('registers, keeps the session across a reload and signs out', async ({ page }) => {

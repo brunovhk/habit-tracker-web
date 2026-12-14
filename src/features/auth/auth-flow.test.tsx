@@ -39,6 +39,48 @@ describe('session restore and route guards', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
+  it('keeps the session recoverable when the refresh is rate limited (429)', async () => {
+    let calls = 0;
+    // The first matching handler wins, so the counting refresh handler goes first.
+    server.use(
+      http.post(`${API_URL}/auth/refresh`, () => {
+        calls += 1;
+        return calls === 1
+          ? apiError(429, 'Too many requests')
+          : HttpResponse.json({ accessToken: 'token-1' });
+      }),
+      ...signedInHandlers(),
+    );
+    const user = userEvent.setup();
+    renderApp('/');
+
+    // Not the sign-in page: the cookie may still be valid.
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not restore your session');
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+  });
+
+  it('also offers a retry when loading the profile is rate limited', async () => {
+    server.use(
+      http.post(`${API_URL}/auth/refresh`, () => HttpResponse.json({ accessToken: 'token-1' })),
+      http.get(`${API_URL}/auth/me`, () => apiError(429, 'Too many requests')),
+    );
+    renderApp('/');
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(getAccessToken()).toBeNull();
+  });
+
+  it('does not show the sign-in form to a rate limited visitor either', async () => {
+    server.use(http.post(`${API_URL}/auth/refresh`, () => apiError(429, 'Too many requests')));
+    renderApp('/login');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not restore your session');
+  });
+
   it('treats a malformed profile as signed out and drops the token', async () => {
     server.use(
       http.post(`${API_URL}/auth/refresh`, () => HttpResponse.json({ accessToken: 'token-1' })),

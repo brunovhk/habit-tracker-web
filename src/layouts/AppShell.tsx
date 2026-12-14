@@ -5,6 +5,7 @@ import {
   LogOut,
   Menu,
   Target,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import { Suspense, useCallback, useRef, useState } from 'react';
@@ -32,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Goals', to: '/goals', icon: Target },
   { label: 'Calendar', to: '/calendar', icon: CalendarDays },
   { label: 'History', to: '/history', icon: HistoryIcon },
+  { label: 'Achievements', to: '/achievements', icon: Trophy },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {

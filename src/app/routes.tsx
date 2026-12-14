@@ -4,6 +4,7 @@ import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { AppShell } from '@/layouts/AppShell';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import {
+  AchievementsPage,
   CalendarPage,
   DashboardPage,
   GoalDetailPage,
@@ -47,6 +48,7 @@ export const routes: RouteObject[] = [
                   { path: 'goals/:goalId', element: <GoalDetailPage /> },
                   { path: 'calendar', element: <CalendarPage /> },
                   { path: 'history', element: <HistoryPage /> },
+                  { path: 'achievements', element: <AchievementsPage /> },
                 ],
               },
             ],

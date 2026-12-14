@@ -22,3 +22,8 @@ export const CalendarPage = lazy(() =>
 export const HistoryPage = lazy(() =>
   import('@/features/history/pages/HistoryPage').then((m) => ({ default: m.HistoryPage })),
 );
+export const AchievementsPage = lazy(() =>
+  import('@/features/achievements/pages/AchievementsPage').then((m) => ({
+    default: m.AchievementsPage,
+  })),
+);

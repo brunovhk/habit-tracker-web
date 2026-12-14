@@ -8,6 +8,8 @@ export interface GoalsStatsResult {
   byGoal: ReadonlyMap<string, GoalStats>;
   isPending: boolean;
   isError: boolean;
+  /** Retries only the goals whose stats failed. */
+  refetch: () => void;
 }
 
 /** Stats for many goals at once. Shares the cache with `useGoalStats`, so cards stay in sync. */
@@ -29,6 +31,13 @@ export function useGoalsStats(goalIds: readonly string[]): GoalsStatsResult {
         byGoal,
         isPending: results.some((result) => result.isPending),
         isError: results.some((result) => result.isError),
+        refetch: () => {
+          results.forEach((result) => {
+            if (result.isError) {
+              void result.refetch();
+            }
+          });
+        },
       };
     },
   });

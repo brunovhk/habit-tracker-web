@@ -82,7 +82,12 @@ export function GoalForm({ goal, onDone }: GoalFormProps) {
   return (
     <form onSubmit={(event) => void onSubmit(event)} noValidate className="space-y-4">
       <FormError message={formError} />
-      <TextField label="Title" error={errors.title?.message} {...register('title')} />
+      <TextField
+        label="Title"
+        data-autofocus
+        error={errors.title?.message}
+        {...register('title')}
+      />
       <TextAreaField
         label="Description (optional)"
         error={errors.description?.message}

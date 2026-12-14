@@ -25,7 +25,7 @@ export function ConfirmDialog({
     <Dialog open={open} onClose={onCancel} title={title}>
       <p className="text-sm text-slate-600">{description}</p>
       <div className="mt-6 flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
+        <Button variant="ghost" data-autofocus onClick={onCancel}>
           Cancel
         </Button>
         <Button variant="danger" loading={loading} onClick={onConfirm}>

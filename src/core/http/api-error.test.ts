@@ -1,9 +1,13 @@
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { ApiError, mapFieldErrors, normalizeError } from './api-error';
 
-function axiosErrorWith(status: number, data: unknown): AxiosError {
+function axiosErrorWith(
+  status: number,
+  data: unknown,
+  headers: Record<string, string> = {},
+): AxiosError {
   const config = { headers: new AxiosHeaders() };
-  const response = { status, data, statusText: '', headers: {}, config } as AxiosResponse;
+  const response = { status, data, statusText: '', headers, config } as AxiosResponse;
   return new AxiosError('failed', 'ERR_BAD_REQUEST', config, null, response);
 }
 
@@ -67,5 +71,26 @@ describe('mapFieldErrors', () => {
     expect(
       mapFieldErrors(['name is empty', 'name is too long', 'nameless thing'], ['name']),
     ).toEqual({ name: 'name is empty' });
+  });
+});
+
+describe('Retry-After on a 429', () => {
+  const rateLimited = (headers: Record<string, string>) =>
+    normalizeError(axiosErrorWith(429, { statusCode: 429, message: 'Too many requests' }, headers));
+
+  it('reads the seconds to wait', () => {
+    expect(rateLimited({ 'retry-after': '42' }).retryAfterSeconds).toBe(42);
+  });
+
+  it.each([['Wed, 21 Oct 2026 07:28:00 GMT'], ['0'], ['soon']])('ignores %s', (value) => {
+    expect(rateLimited({ 'retry-after': value }).retryAfterSeconds).toBeNull();
+  });
+
+  it('is null when the header is missing, and for other statuses', () => {
+    expect(rateLimited({}).retryAfterSeconds).toBeNull();
+    expect(
+      normalizeError(axiosErrorWith(503, { message: 'Down' }, { 'retry-after': '5' }))
+        .retryAfterSeconds,
+    ).toBeNull();
   });
 });

@@ -1,19 +1,30 @@
 import { CalendarCheck, Flame, Percent, Target } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { normalizeError } from '@/core/http/api-error';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCheckedToday } from '@/features/check-ins/hooks/useCheckedToday';
 import { CheckInToggle } from '@/features/check-ins/components/CheckInToggle';
 import { useGoals } from '@/features/goals/hooks/useGoals';
-import { CompletionChart } from '@/features/stats/components/CompletionChart';
 import { StatTile } from '@/features/stats/components/StatTile';
-import { StreakChart } from '@/features/stats/components/StreakChart';
 import { useGoalsStats } from '@/features/stats/hooks/useGoalsStats';
 import { Button } from '@/shared/components/Button';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { daysInARow } from '@/shared/utils/format';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
+import { ChartSkeleton, DashboardSkeleton } from '../components/DashboardSkeleton';
 import { summarize } from '../utils/summary';
+
+// Recharts is the heaviest dependency: the KPIs and the checklist paint before it arrives.
+const StreakChart = lazy(() =>
+  import('@/features/stats/components/StreakChart').then((m) => ({ default: m.StreakChart })),
+);
+const CompletionChart = lazy(() =>
+  import('@/features/stats/components/CompletionChart').then((m) => ({
+    default: m.CompletionChart,
+  })),
+);
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -25,6 +36,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export function DashboardPage() {
+  usePageTitle('Dashboard');
   const { user } = useAuth();
   const userTimezone = user?.timezone ?? 'UTC';
   const goalsQuery = useGoals('active');
@@ -42,11 +54,7 @@ export function DashboardPage() {
         Your daily check-ins, streaks and completion at a glance.
       </p>
 
-      {goalsQuery.isPending && (
-        <p role="status" className="mt-8 text-sm text-slate-500">
-          Loading your goals…
-        </p>
-      )}
+      {goalsQuery.isPending && <DashboardSkeleton />}
       {goalsQuery.isError && (
         <div
           role="alert"
@@ -142,23 +150,27 @@ export function DashboardPage() {
           {summary.rows.length > 0 && (
             <div className="grid gap-6 lg:grid-cols-2">
               <Card title="Streaks">
-                <StreakChart
-                  data={summary.rows.map(({ id, title, currentStreak, longestStreak }) => ({
-                    id,
-                    goal: title,
-                    current: currentStreak,
-                    longest: longestStreak,
-                  }))}
-                />
+                <Suspense fallback={<ChartSkeleton />}>
+                  <StreakChart
+                    data={summary.rows.map(({ id, title, currentStreak, longestStreak }) => ({
+                      id,
+                      goal: title,
+                      current: currentStreak,
+                      longest: longestStreak,
+                    }))}
+                  />
+                </Suspense>
               </Card>
               <Card title="Completion rate">
-                <CompletionChart
-                  data={summary.rows.map(({ id, title, completionRate }) => ({
-                    id,
-                    goal: title,
-                    rate: completionRate,
-                  }))}
-                />
+                <Suspense fallback={<ChartSkeleton />}>
+                  <CompletionChart
+                    data={summary.rows.map(({ id, title, completionRate }) => ({
+                      id,
+                      goal: title,
+                      rate: completionRate,
+                    }))}
+                  />
+                </Suspense>
               </Card>
             </div>
           )}

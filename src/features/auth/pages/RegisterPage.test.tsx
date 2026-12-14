@@ -21,6 +21,12 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('RegisterPage', () => {
+  it('titles the tab for the page', async () => {
+    await openRegister();
+
+    expect(document.title).toBe('Create account · Habit Tracker');
+  });
+
   it('validates the form before calling the API', async () => {
     const user = await openRegister();
 

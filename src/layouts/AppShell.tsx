@@ -1,10 +1,15 @@
-import { LayoutDashboard, LogOut, Menu, Target, X, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { LayoutDashboard, LogOut, Menu, Target, type LucideIcon } from 'lucide-react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useAuthMutations';
 import { Button } from '@/shared/components/Button';
+import { OfflineBanner } from '@/shared/components/OfflineBanner';
+import { PageFallback } from '@/shared/components/PageFallback';
+import { MAIN_CONTENT_ID, SkipLink } from '@/shared/components/SkipLink';
+import { useRouteFocus } from '@/shared/hooks/useRouteFocus';
 import { cn } from '@/shared/utils/cn';
+import { MobileNavDrawer } from './MobileNavDrawer';
 
 interface NavItem {
   label: string;
@@ -81,9 +86,15 @@ function UserPanel() {
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  useRouteFocus(mainRef);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[16rem_1fr]">
+    <div className="min-h-screen md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+      <SkipLink />
       <aside className="hidden flex-col justify-between border-r border-slate-200 bg-white p-4 md:flex">
         <div>
           <div className="mb-6 px-3 py-2">
@@ -97,41 +108,41 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
+        <OfflineBanner />
         <header className="sticky top-0 z-10 border-b border-slate-200 bg-white md:hidden">
           <div className="flex items-center justify-between px-4 py-3">
             <Brand />
             <button
               type="button"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               onClick={() => {
-                setMenuOpen((open) => !open);
+                setMenuOpen(true);
               }}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
             >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              <Menu className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <nav
-            id="mobile-nav"
-            aria-label="Mobile navigation"
-            hidden={!menuOpen}
-            className="border-t border-slate-200 p-3"
-          >
-            <NavLinks
-              onNavigate={() => {
-                setMenuOpen(false);
-              }}
-            />
-            <div className="mt-3">
-              <UserPanel />
-            </div>
-          </nav>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <Outlet />
+        <MobileNavDrawer open={menuOpen} onClose={closeMenu} footer={<UserPanel />}>
+          <nav aria-label="Mobile navigation">
+            <NavLinks onNavigate={closeMenu} />
+          </nav>
+        </MobileNavDrawer>
+
+        <main
+          ref={mainRef}
+          id={MAIN_CONTENT_ID}
+          tabIndex={-1}
+          className="flex-1 p-4 outline-none sm:p-6 lg:p-8"
+        >
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

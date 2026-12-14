@@ -1,6 +1,6 @@
-import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { signedInHandlers } from '@/test/api';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen } from '@testing-library/react';
+import { signedInHandlers, signedOutHandlers } from '@/test/api';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -25,18 +25,26 @@ describe('App shell and dashboard', () => {
     expect(screen.getAllByText('jane@example.com').length).toBeGreaterThan(0);
   });
 
-  it('toggles the mobile navigation', async () => {
-    const user = userEvent.setup();
+  it('warns inside the shell when the connection drops', async () => {
     renderApp();
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
 
-    const toggle = await screen.findByRole('button', { name: 'Open menu' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    act(() => {
+      onlineManager.setOnline(false);
+    });
 
-    await user.click(toggle);
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
+  });
 
-    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
+  it('warns on the sign-in page too', async () => {
+    server.use(...signedOutHandlers());
+    renderApp('/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+
+    act(() => {
+      onlineManager.setOnline(false);
+    });
+
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { useModalDialog } from '@/shared/hooks/useModalDialog';
 
 interface DialogProps {
   open: boolean;
@@ -13,20 +14,8 @@ interface DialogProps {
  * makes the rest of the page inert. Its content mounts only while open, so forms start fresh.
  */
 export function Dialog({ open, onClose, title, children }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useModalDialog(open);
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) {
-      return;
-    }
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
 
   return (
     <dialog
@@ -39,7 +28,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
           ref.current.close();
         }
       }}
-      className="m-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-slate-900/40"
+      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-slate-900/40"
     >
       {open && (
         <div className="p-6">

@@ -24,12 +24,15 @@ interface CheckInHeatmapProps {
   createdAt: string;
 }
 
-type DayState = 'checked' | 'missed' | 'upcoming';
+type DayState = 'checked' | 'missed' | 'upcoming' | 'loading';
 
 function describe(day: string, state: DayState, checkIn: CheckIn | undefined): string {
   const label = formatDayLabel(day);
   if (state === 'checked') {
     return checkIn?.note ? `${label}: checked in. Note: ${checkIn.note}` : `${label}: checked in`;
+  }
+  if (state === 'loading') {
+    return `${label}: loading`;
   }
   return state === 'upcoming' ? `${label}: upcoming` : `${label}: no check-in`;
 }
@@ -175,7 +178,14 @@ export function CheckInHeatmap({ goalId, timezone, createdAt }: CheckInHeatmapPr
                 return <div key={`blank-${String(index)}`} role="gridcell" aria-hidden="true" />;
               }
               const checkIn = checkInsByDay.get(day);
-              const state: DayState = checkIn ? 'checked' : day > today ? 'upcoming' : 'missed';
+              // Until the month loads, a past day is unknown: do not claim it was missed.
+              const state: DayState = checkIn
+                ? 'checked'
+                : day > today
+                  ? 'upcoming'
+                  : checkIns.isPending
+                    ? 'loading'
+                    : 'missed';
               const label = describe(day, state, checkIn);
               return (
                 <div
@@ -201,7 +211,9 @@ export function CheckInHeatmap({ goalId, timezone, createdAt }: CheckInHeatmapPr
                     'group relative flex aspect-square items-center justify-center rounded-md text-xs font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-indigo-600',
                     state === 'checked' && 'bg-indigo-600 text-white',
                     state === 'missed' && 'bg-slate-100 text-slate-600',
-                    state === 'upcoming' && 'border border-dashed border-slate-200 text-slate-400',
+                    state === 'loading' &&
+                      'animate-pulse bg-slate-100 text-slate-500 motion-reduce:animate-none',
+                    state === 'upcoming' && 'border border-dashed border-slate-300 text-slate-500',
                     day === today && 'ring-2 ring-slate-900 ring-offset-2',
                   )}
                 >
@@ -239,7 +251,9 @@ export function CheckInHeatmap({ goalId, timezone, createdAt }: CheckInHeatmapPr
           Upcoming
         </span>
         <span className="ml-auto" role="status">
-          {checkIns.isPending ? 'Loading…' : `${pluralize(checkedCount, 'check-in')} this month`}
+          {checkIns.isPending
+            ? 'Loading check-ins…'
+            : `${pluralize(checkedCount, 'check-in')} this month`}
         </span>
       </div>
     </div>

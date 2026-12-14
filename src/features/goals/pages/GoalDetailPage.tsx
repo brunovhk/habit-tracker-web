@@ -7,9 +7,10 @@ import { CheckInToggle } from '@/features/check-ins/components/CheckInToggle';
 import { StatTile } from '@/features/stats/components/StatTile';
 import { useGoalStats } from '@/features/stats/hooks/useGoalStats';
 import { Button } from '@/shared/components/Button';
-import { FullScreenSpinner } from '@/shared/components/FullScreenSpinner';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { daysInARow } from '@/shared/utils/format';
 import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
+import { GoalDetailSkeleton } from '../components/GoalDetailSkeleton';
 import { useGoal } from '../hooks/useGoals';
 
 function BackLink() {
@@ -29,9 +30,10 @@ export function GoalDetailPage() {
   const { user } = useAuth();
   const goal = useGoal(goalId);
   const stats = useGoalStats(goalId);
+  usePageTitle(goal.data?.title ?? (goal.isError ? 'Goal not found' : 'Goal'));
 
   if (goal.isPending) {
-    return <FullScreenSpinner label="Loading goal" />;
+    return <GoalDetailSkeleton />;
   }
   if (goal.isError) {
     const error = normalizeError(goal.error);

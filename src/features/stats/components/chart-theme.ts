@@ -15,10 +15,13 @@ export function truncate(text: string, max = 22): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-/** Axis tick for a goal name (Recharts passes the index as a second argument, so do not pass `truncate` directly). */
-export function formatGoalTick(value: string): string {
-  return truncate(value);
+/** Axis tick for a goal name (Wrapped so Recharts' tick index is never mistaken for a length). */
+export function formatGoalTick(value: string, narrow = false): string {
+  return truncate(value, narrow ? 13 : 22);
 }
+
+/** Below Tailwind's `sm` breakpoint the goal names get less room. */
+export const NARROW_QUERY = '(max-width: 639px)';
 
 export function formatDays(value: unknown): string {
   return `${String(value)} days`;

@@ -10,7 +10,9 @@ describe('chart helpers', () => {
 
   it('formats axis ticks without mistaking the tick index for a length', () => {
     expect(formatGoalTick('Read for 20 minutes every single day')).toBe('Read for 20 minutes e…');
-    expect(['Run'].map(formatGoalTick)).toEqual(['Run']);
+    expect(['Run'].map((value) => formatGoalTick(value))).toEqual(['Run']);
+    // Narrow screens leave less room for the name.
+    expect(formatGoalTick('Read for 20 minutes every day', true)).toBe('Read for 20 …');
   });
 
   it('formats tooltip values', () => {

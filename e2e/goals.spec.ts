@@ -30,7 +30,7 @@ test.describe('goals and check-ins', () => {
     await editDialog.getByLabel('Description (optional)').fill('Fiction counts too.');
     await editDialog.getByRole('button', { name: 'Save changes' }).click();
     await expect(
-      page.getByRole('heading', { level: 3, name: 'Read for 30 minutes' }),
+      page.getByRole('heading', { level: 2, name: 'Read for 30 minutes' }),
     ).toBeVisible();
     await expect(page.getByText('Fiction counts too.')).toBeVisible();
 
@@ -38,7 +38,7 @@ test.describe('goals and check-ins', () => {
     await expect(page.getByText('No active goals yet')).toBeVisible();
     await page.getByRole('button', { name: 'Archived' }).click();
     await expect(
-      page.getByRole('heading', { level: 3, name: 'Read for 30 minutes' }),
+      page.getByRole('heading', { level: 2, name: 'Read for 30 minutes' }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check in today' })).toBeDisabled();
 
@@ -76,6 +76,6 @@ test.describe('goals and check-ins', () => {
     await registerAndOpenGoals(page);
 
     await expect(page.getByText('No active goals yet')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 3, name: 'Meditate' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 2, name: 'Meditate' })).toHaveCount(0);
   });
 });

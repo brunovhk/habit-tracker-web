@@ -35,6 +35,32 @@ function handlers(...overrides: HttpHandler[]) {
 }
 
 describe('GoalDetailPage', () => {
+  it('titles the tab with the goal name', async () => {
+    server.use(...handlers());
+    renderApp('/goals/goal-1');
+
+    await screen.findByRole('heading', { level: 1, name: 'Read for 20 minutes' });
+
+    expect(document.title).toBe('Read for 20 minutes · Habit Tracker');
+  });
+
+  it('shows a page-shaped placeholder while the goal loads', async () => {
+    server.use(
+      ...handlers(
+        http.get(`${API_URL}/goals/${goal.id}`, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          return HttpResponse.json(goal);
+        }),
+      ),
+    );
+    renderApp('/goals/goal-1');
+
+    expect(await screen.findByText('Loading goal')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Read for 20 minutes' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows the goal, its stats and the check-in calendar', async () => {
     server.use(...handlers());
     renderApp('/goals/goal-1');
@@ -112,6 +138,7 @@ describe('GoalDetailPage', () => {
     renderApp('/goals/missing');
 
     expect(await screen.findByRole('heading', { name: 'Goal not found' })).toBeInTheDocument();
+    expect(document.title).toBe('Goal not found · Habit Tracker');
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 

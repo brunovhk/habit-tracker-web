@@ -44,17 +44,17 @@ export function GoalCard({ goal, userTimezone, onEdit, onToggleArchive, onDelete
   return (
     <li
       className={cn(
-        'rounded-xl border border-slate-200 bg-white p-4 shadow-sm',
+        'min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm',
         goal.isArchived && 'opacity-75',
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-base font-semibold">
+          <h2 className="line-clamp-2 text-base font-semibold break-words">
             <Link to={`/goals/${goal.id}`} className="hover:underline">
               {goal.title}
             </Link>
-          </h3>
+          </h2>
           {goal.description && <p className="mt-1 text-sm text-slate-600">{goal.description}</p>}
         </div>
         <div className="flex shrink-0">

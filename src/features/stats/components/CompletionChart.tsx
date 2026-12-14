@@ -1,5 +1,12 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CHART_COLORS, chartHeight, formatGoalTick, formatPercent } from './chart-theme';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
+import {
+  CHART_COLORS,
+  NARROW_QUERY,
+  chartHeight,
+  formatGoalTick,
+  formatPercent,
+} from './chart-theme';
 
 export interface CompletionDatum {
   id: string;
@@ -11,6 +18,8 @@ export interface CompletionDatum {
 /** Completion rate per goal, ranked from highest to lowest, in a single hue. */
 export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) {
   const ranked = [...data].sort((a, b) => b.rate - a.rate);
+
+  const narrow = useMediaQuery(NARROW_QUERY);
 
   return (
     <figure>
@@ -38,9 +47,9 @@ export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) 
             <YAxis
               type="category"
               dataKey="goal"
-              width={130}
+              width={narrow ? 92 : 130}
               tick={{ fill: CHART_COLORS.text, fontSize: 12 }}
-              tickFormatter={formatGoalTick}
+              tickFormatter={(value: string) => formatGoalTick(value, narrow)}
               axisLine={false}
               tickLine={false}
             />
@@ -55,23 +64,26 @@ export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) 
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>Completion rate per goal</caption>
-        <thead>
-          <tr>
-            <th scope="col">Goal</th>
-            <th scope="col">Completion rate</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ranked.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.goal}</th>
-              <td>{row.rate}%</td>
+      {/* A table ignores width/height/overflow, so the visually hidden wrapper must be a div. */}
+      <div className="sr-only">
+        <table>
+          <caption>Completion rate per goal</caption>
+          <thead>
+            <tr>
+              <th scope="col">Goal</th>
+              <th scope="col">Completion rate</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ranked.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.goal}</th>
+                <td>{row.rate}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

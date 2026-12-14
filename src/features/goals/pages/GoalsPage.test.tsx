@@ -42,6 +42,23 @@ async function openGoals(...handlers: ReturnType<typeof goalsHandlers>) {
 }
 
 describe('GoalsPage list', () => {
+  it('shows card placeholders while the goals load, then the goals', async () => {
+    server.use(
+      ...signedInHandlers(),
+      http.get(`${API_URL}/goals`, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return HttpResponse.json([goal]);
+      }),
+      http.get(`${API_URL}/goals/:id/check-ins`, () => HttpResponse.json([])),
+      http.get(`${API_URL}/goals/:id/stats`, () => HttpResponse.json(emptyStats)),
+    );
+    renderApp('/goals');
+
+    expect(await screen.findByText('Loading goals')).toBeInTheDocument();
+    expect(await screen.findByText('Read for 20 minutes')).toBeInTheDocument();
+    expect(screen.queryByText('Loading goals')).not.toBeInTheDocument();
+  });
+
   it('lists goals with their streak, timezone and description', async () => {
     await openGoals();
 
@@ -116,6 +133,8 @@ describe('GoalsPage create and edit', () => {
 
     await user.click(screen.getByRole('button', { name: 'New goal' }));
     const dialog = await screen.findByRole('dialog', { name: 'New goal' });
+    // Focus starts on the title, not on the close button.
+    expect(within(dialog).getByLabelText('Title')).toHaveFocus();
     await user.click(within(dialog).getByRole('button', { name: 'Create goal' }));
 
     expect(await within(dialog).findByText('Enter a title')).toBeInTheDocument();
@@ -280,6 +299,8 @@ describe('GoalsPage archive and delete', () => {
     await user.click(screen.getByRole('button', { name: 'Delete Read for 20 minutes' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete goal' });
     expect(dialog).toHaveTextContent('Read for 20 minutes');
+    // The safe choice has focus, so a stray Enter does not delete anything.
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(deleted).toBe(false);
 

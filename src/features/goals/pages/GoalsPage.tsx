@@ -6,9 +6,11 @@ import { Button } from '@/shared/components/Button';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { Dialog } from '@/shared/components/Dialog';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { cn } from '@/shared/utils/cn';
 import { GoalCard } from '../components/GoalCard';
 import { GoalForm } from '../components/GoalForm';
+import { GoalsListSkeleton } from '../components/GoalsListSkeleton';
 import { useDeleteGoal, useUpdateGoal } from '../hooks/useGoalMutations';
 import { useGoals } from '../hooks/useGoals';
 import { GOAL_FILTERS, type Goal, type GoalFilter } from '../schemas/goal.schemas';
@@ -35,6 +37,7 @@ const EMPTY_COPY: Record<GoalFilter, { title: string; description: string }> = {
 };
 
 export function GoalsPage() {
+  usePageTitle('Goals');
   const { user } = useAuth();
   const [filter, setFilter] = useState<GoalFilter>('active');
   const [editing, setEditing] = useState<Goal | 'new' | null>(null);
@@ -99,11 +102,7 @@ export function GoalsPage() {
       </div>
 
       <div className="mt-6">
-        {goals.isPending && (
-          <p role="status" className="text-sm text-slate-500">
-            Loading goals…
-          </p>
-        )}
+        {goals.isPending && <GoalsListSkeleton />}
         {goals.isError && (
           <div
             role="alert"
@@ -140,7 +139,7 @@ export function GoalsPage() {
           />
         )}
         {goals.data && goals.data.length > 0 && (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {goals.data.map((goal) => (
               <GoalCard
                 key={goal.id}

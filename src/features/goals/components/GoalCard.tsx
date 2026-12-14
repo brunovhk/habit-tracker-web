@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Archive, ArchiveRestore, Flame, Globe, Pencil, Trash2 } from 'lucide-react';
 import { CheckInToggle } from '@/features/check-ins/components/CheckInToggle';
 import { useGoalStats } from '@/features/stats/hooks/useGoalStats';
@@ -49,7 +50,11 @@ export function GoalCard({ goal, userTimezone, onEdit, onToggleArchive, onDelete
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-base font-semibold">{goal.title}</h3>
+          <h3 className="truncate text-base font-semibold">
+            <Link to={`/goals/${goal.id}`} className="hover:underline">
+              {goal.title}
+            </Link>
+          </h3>
           {goal.description && <p className="mt-1 text-sm text-slate-600">{goal.description}</p>}
         </div>
         <div className="flex shrink-0">

@@ -1,22 +1,169 @@
-import { CalendarCheck } from 'lucide-react';
+import { CalendarCheck, Flame, Percent, Target } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { normalizeError } from '@/core/http/api-error';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useCheckedToday } from '@/features/check-ins/hooks/useCheckedToday';
+import { CheckInToggle } from '@/features/check-ins/components/CheckInToggle';
+import { useGoals } from '@/features/goals/hooks/useGoals';
+import { CompletionChart } from '@/features/stats/components/CompletionChart';
+import { StatTile } from '@/features/stats/components/StatTile';
+import { StreakChart } from '@/features/stats/components/StreakChart';
+import { useGoalsStats } from '@/features/stats/hooks/useGoalsStats';
+import { Button } from '@/shared/components/Button';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { daysInARow } from '@/shared/utils/format';
+import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
+import { summarize } from '../utils/summary';
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <h2 className="text-base font-semibold">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
 
 export function DashboardPage() {
+  const { user } = useAuth();
+  const userTimezone = user?.timezone ?? 'UTC';
+  const goalsQuery = useGoals('active');
+  const goals = goalsQuery.data ?? [];
+  const stats = useGoalsStats(goals.map((goal) => goal.id));
+  const today = useCheckedToday(goals, userTimezone);
+  const summary = summarize(goals, stats.byGoal, today.checked);
+
   return (
     <section aria-labelledby="dashboard-title">
       <h1 id="dashboard-title" className="text-2xl font-semibold tracking-tight">
         Dashboard
       </h1>
       <p className="mt-1 text-sm text-slate-600">
-        Your daily check-ins, streaks and completion stats will show up here.
+        Your daily check-ins, streaks and completion at a glance.
       </p>
 
-      <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-        <CalendarCheck className="size-10 text-slate-400" aria-hidden="true" />
-        <h2 className="mt-4 text-base font-medium">Nothing to track yet</h2>
-        <p className="mt-1 max-w-sm text-sm text-slate-600">
-          This is a placeholder. Goals and check-ins arrive in the next stages.
+      {goalsQuery.isPending && (
+        <p role="status" className="mt-8 text-sm text-slate-500">
+          Loading your goals…
         </p>
-      </div>
+      )}
+      {goalsQuery.isError && (
+        <div
+          role="alert"
+          className="mt-8 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {normalizeError(goalsQuery.error).message}{' '}
+          <button
+            type="button"
+            className="font-medium underline"
+            onClick={() => {
+              void goalsQuery.refetch();
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {goalsQuery.data?.length === 0 && (
+        <div className="mt-8">
+          <EmptyState
+            icon={CalendarCheck}
+            title="Nothing to track yet"
+            description="Create a goal and check in every day to see your streaks and progress here."
+            action={
+              <Link to="/goals">
+                <Button>
+                  <Target className="size-4" aria-hidden="true" />
+                  Create your first goal
+                </Button>
+              </Link>
+            }
+          />
+        </div>
+      )}
+
+      {goals.length > 0 && (
+        <div className="mt-6 space-y-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile label="Active goals" value={String(summary.activeGoals)} icon={Target} />
+            <StatTile
+              label="Checked in today"
+              value={`${String(summary.checkedToday)}/${String(summary.activeGoals)}`}
+              hint={
+                summary.checkedToday === summary.activeGoals
+                  ? 'All done for today'
+                  : 'goals left today'
+              }
+              icon={CalendarCheck}
+            />
+            <StatTile
+              label="Best current streak"
+              value={summary.bestStreak === null ? '–' : String(summary.bestStreak)}
+              hint={daysInARow(summary.bestStreak)}
+              icon={Flame}
+            />
+            <StatTile
+              label="Average completion"
+              value={
+                summary.averageCompletion === null ? '–' : `${String(summary.averageCompletion)}%`
+              }
+              hint="across active goals"
+              icon={Percent}
+            />
+          </div>
+
+          <Card title="Today's check-ins">
+            <ul className="divide-y divide-slate-100">
+              {goals.map((goal) => {
+                const day = todayIn(effectiveTimezone(goal.timezone, userTimezone));
+                return (
+                  <li
+                    key={goal.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <Link
+                      to={`/goals/${goal.id}`}
+                      className="min-w-0 truncate font-medium hover:underline"
+                    >
+                      {goal.title}
+                    </Link>
+                    <CheckInToggle goalId={goal.id} day={day} month={monthOf(day)} />
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+
+          {stats.isError && (
+            <p role="alert" className="text-sm text-red-700">
+              Some stats could not be loaded. Reload the page to try again.
+            </p>
+          )}
+          {summary.rows.length > 0 && (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card title="Streaks">
+                <StreakChart
+                  data={summary.rows.map(({ id, title, currentStreak, longestStreak }) => ({
+                    id,
+                    goal: title,
+                    current: currentStreak,
+                    longest: longestStreak,
+                  }))}
+                />
+              </Card>
+              <Card title="Completion rate">
+                <CompletionChart
+                  data={summary.rows.map(({ id, title, completionRate }) => ({
+                    id,
+                    goal: title,
+                    rate: completionRate,
+                  }))}
+                />
+              </Card>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

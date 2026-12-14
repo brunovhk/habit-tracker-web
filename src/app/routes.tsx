@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { GuestRoute } from '@/features/auth/components/GuestRoute';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
+import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage';
 import { GoalsPage } from '@/features/goals/pages/GoalsPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
@@ -30,6 +31,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'goals', element: <GoalsPage /> },
+          { path: 'goals/:goalId', element: <GoalDetailPage /> },
         ],
       },
     ],

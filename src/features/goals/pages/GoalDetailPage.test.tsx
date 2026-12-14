@@ -35,6 +35,23 @@ function handlers(...overrides: HttpHandler[]) {
 }
 
 describe('GoalDetailPage', () => {
+  it('shows a page-shaped placeholder while the goal loads', async () => {
+    server.use(
+      ...handlers(
+        http.get(`${API_URL}/goals/${goal.id}`, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          return HttpResponse.json(goal);
+        }),
+      ),
+    );
+    renderApp('/goals/goal-1');
+
+    expect(await screen.findByText('Loading goal')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Read for 20 minutes' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows the goal, its stats and the check-in calendar', async () => {
     server.use(...handlers());
     renderApp('/goals/goal-1');

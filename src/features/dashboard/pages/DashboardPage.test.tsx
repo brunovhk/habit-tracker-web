@@ -44,6 +44,22 @@ async function tile(name: string) {
 }
 
 describe('DashboardPage', () => {
+  it('shows placeholders for the tiles and charts while goals load', async () => {
+    server.use(
+      ...handlers(
+        http.get(`${API_URL}/goals`, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          return HttpResponse.json([read, run]);
+        }),
+      ),
+    );
+    renderApp('/');
+
+    expect(await screen.findByText('Loading your dashboard')).toBeInTheDocument();
+    expect(await (await tile('Active goals')).findByText('2')).toBeInTheDocument();
+    expect(screen.queryByText('Loading your dashboard')).not.toBeInTheDocument();
+  });
+
   it('invites the user to create a first goal when there are none', async () => {
     server.use(...handlers(http.get(`${API_URL}/goals`, () => HttpResponse.json([]))));
     renderApp('/');

@@ -13,6 +13,7 @@ import { Button } from '@/shared/components/Button';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { daysInARow } from '@/shared/utils/format';
 import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
+import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { summarize } from '../utils/summary';
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -42,11 +43,7 @@ export function DashboardPage() {
         Your daily check-ins, streaks and completion at a glance.
       </p>
 
-      {goalsQuery.isPending && (
-        <p role="status" className="mt-8 text-sm text-slate-500">
-          Loading your goals…
-        </p>
-      )}
+      {goalsQuery.isPending && <DashboardSkeleton />}
       {goalsQuery.isError && (
         <div
           role="alert"

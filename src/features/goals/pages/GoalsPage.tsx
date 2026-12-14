@@ -9,6 +9,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { cn } from '@/shared/utils/cn';
 import { GoalCard } from '../components/GoalCard';
 import { GoalForm } from '../components/GoalForm';
+import { GoalsListSkeleton } from '../components/GoalsListSkeleton';
 import { useDeleteGoal, useUpdateGoal } from '../hooks/useGoalMutations';
 import { useGoals } from '../hooks/useGoals';
 import { GOAL_FILTERS, type Goal, type GoalFilter } from '../schemas/goal.schemas';
@@ -99,11 +100,7 @@ export function GoalsPage() {
       </div>
 
       <div className="mt-6">
-        {goals.isPending && (
-          <p role="status" className="text-sm text-slate-500">
-            Loading goals…
-          </p>
-        )}
+        {goals.isPending && <GoalsListSkeleton />}
         {goals.isError && (
           <div
             role="alert"

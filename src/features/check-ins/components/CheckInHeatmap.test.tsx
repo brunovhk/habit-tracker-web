@@ -37,6 +37,28 @@ afterEach(() => {
 });
 
 describe('CheckInHeatmap', () => {
+  it('does not call past days missed while the month is still loading', async () => {
+    server.use(
+      http.get(`${API_URL}/goals/${GOAL}/check-ins`, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return HttpResponse.json([makeCheckIn({ date: '2026-12-02' })]);
+      }),
+    );
+    renderHeatmap();
+
+    const pending = screen.getByRole('gridcell', { name: 'Wednesday, December 2, 2026: loading' });
+    expect(pending).toHaveAttribute('data-state', 'loading');
+    // Future days are known without data.
+    expect(
+      screen.getByRole('gridcell', { name: 'Monday, December 14, 2026: upcoming' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading check-ins…');
+
+    expect(
+      await screen.findByRole('gridcell', { name: 'Wednesday, December 2, 2026: checked in' }),
+    ).toHaveAttribute('data-state', 'checked');
+  });
+
   it('draws the current month and marks checked, missed and upcoming days', async () => {
     server.use(
       checkInsFor({
@@ -132,7 +154,9 @@ describe('CheckInHeatmap', () => {
     server.use(checkInsFor({}));
     renderHeatmap();
 
-    const cell = await screen.findByRole('gridcell', { name: /Wednesday, December 2, 2026/ });
+    const cell = await screen.findByRole('gridcell', {
+      name: 'Wednesday, December 2, 2026: no check-in',
+    });
 
     // The tooltip text sits in the cell (shown by CSS on hover and focus) and the cell itself is labelled.
     expect(cell).toHaveTextContent('Wednesday, December 2, 2026: no check-in');

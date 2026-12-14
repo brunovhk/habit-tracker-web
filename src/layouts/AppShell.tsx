@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, Menu, Target, type LucideIcon } from 'lucide-react';
+import { CalendarDays, LayoutDashboard, LogOut, Menu, Target, type LucideIcon } from 'lucide-react';
 import { Suspense, useCallback, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -22,6 +22,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true },
   { label: 'Goals', to: '/goals', icon: Target },
+  { label: 'Calendar', to: '/calendar', icon: CalendarDays },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {

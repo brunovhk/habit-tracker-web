@@ -1,3 +1,4 @@
+import { Brand } from '@/shared/components/Brand';
 import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { useModalDialog } from '@/shared/hooks/useModalDialog';
@@ -49,12 +50,13 @@ export function MobileNavDrawer({ open, onClose, children, footer }: MobileNavDr
           ref.current.close();
         }
       }}
-      className="drawer fixed inset-y-0 left-0 m-0 h-full max-h-none w-72 max-w-[85vw] border-r border-slate-200 bg-white p-0 shadow-xl backdrop:bg-slate-900/40"
+      className="drawer fixed inset-y-0 left-0 m-0 h-full max-h-none w-72 max-w-[85vw] border-r border-slate-200/80 bg-white p-0 shadow-raised backdrop:bg-slate-900/50"
     >
       {open && (
         <div className="flex h-full flex-col justify-between p-4">
           <div>
-            <div className="mb-4 flex items-center justify-end">
+            <div className="mb-4 flex items-center justify-between">
+              <Brand />
               <button
                 type="button"
                 aria-label="Close menu"

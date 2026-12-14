@@ -69,7 +69,7 @@ export function RegisterPage() {
 
   return (
     <>
-      <h1 className="text-xl font-semibold tracking-tight">Create your account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
       <p className="mt-1 text-sm text-slate-600">Track your habits and keep your streaks alive.</p>
 
       <form onSubmit={(event) => void onSubmit(event)} noValidate className="mt-6 space-y-4">

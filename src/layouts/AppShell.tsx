@@ -1,10 +1,11 @@
 import { LayoutDashboard, LogOut, Menu, Target, type LucideIcon } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useAuthMutations';
 import { Button } from '@/shared/components/Button';
 import { OfflineBanner } from '@/shared/components/OfflineBanner';
+import { PageFallback } from '@/shared/components/PageFallback';
 import { MAIN_CONTENT_ID, SkipLink } from '@/shared/components/SkipLink';
 import { useRouteFocus } from '@/shared/hooks/useRouteFocus';
 import { cn } from '@/shared/utils/cn';
@@ -139,7 +140,9 @@ export function AppShell() {
           tabIndex={-1}
           className="flex-1 p-4 outline-none sm:p-6 lg:p-8"
         >
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

@@ -1,6 +1,8 @@
 import { Target } from 'lucide-react';
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { OfflineBanner } from '@/shared/components/OfflineBanner';
+import { LoadingRegion, Skeleton } from '@/shared/components/Skeleton';
 import { MAIN_CONTENT_ID, SkipLink } from '@/shared/components/SkipLink';
 
 export function AuthLayout() {
@@ -19,7 +21,15 @@ export function AuthLayout() {
         tabIndex={-1}
         className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm outline-none"
       >
-        <Outlet />
+        <Suspense
+          fallback={
+            <LoadingRegion label="Loading page">
+              <Skeleton className="h-40" />
+            </LoadingRegion>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

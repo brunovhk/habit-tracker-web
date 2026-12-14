@@ -7,11 +7,12 @@ import { server } from '@/test/server';
 import { routes } from './routes';
 
 let crash = true;
+let crashWith: Error = new Error('boom');
 
 vi.mock('@/features/goals/pages/GoalsPage', () => ({
   GoalsPage: () => {
     if (crash) {
-      throw new Error('boom');
+      throw crashWith;
     }
     return <h1>Goals</h1>;
   },
@@ -19,6 +20,7 @@ vi.mock('@/features/goals/pages/GoalsPage', () => ({
 
 beforeEach(() => {
   crash = true;
+  crashWith = new Error('boom');
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
@@ -55,5 +57,24 @@ describe('route error handling', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Goals' })).toBeInTheDocument();
+  });
+
+  it('asks for a page reload when a lazy chunk could not be downloaded', async () => {
+    const user = userEvent.setup();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    crashWith = new Error('Failed to fetch dynamically imported module: /assets/GoalsPage.js');
+    server.use(...signedInHandlers());
+    render(
+      <Providers>
+        <RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/goals'] })} />
+      </Providers>,
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('A new version of the app');
+    await user.click(screen.getByRole('button', { name: 'Reload page' }));
+
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 });

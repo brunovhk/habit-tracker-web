@@ -1,13 +1,9 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { GuestRoute } from '@/features/auth/components/GuestRoute';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
-import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage';
-import { GoalsPage } from '@/features/goals/pages/GoalsPage';
-import { LoginPage } from '@/features/auth/pages/LoginPage';
-import { RegisterPage } from '@/features/auth/pages/RegisterPage';
-import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { AppShell } from '@/layouts/AppShell';
 import { AuthLayout } from '@/layouts/AuthLayout';
+import { DashboardPage, GoalDetailPage, GoalsPage, LoginPage, RegisterPage } from './lazy-pages';
 import { RouteError } from '@/shared/components/RouteError';
 
 export const routes: RouteObject[] = [

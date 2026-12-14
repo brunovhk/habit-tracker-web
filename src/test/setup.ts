@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest';
+// `TZDate` extends the global `Date`. Pages load lazily, so without this it could be first
+// imported after a test fakes `Date` and would extend the fake. Load it up front.
+import '@date-fns/tz';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
+import { configure } from '@testing-library/react';
 import { clearAccessToken } from '@/core/auth/token-store';
 import { server } from './server';
 
@@ -39,3 +43,6 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect = vi.fn();
   };
 }
+
+// Pages and charts are lazy chunks; the first dynamic import in jsdom can take over a second.
+configure({ asyncUtilTimeout: 5000 });

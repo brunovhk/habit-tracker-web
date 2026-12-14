@@ -216,16 +216,16 @@ export function InsightsPage() {
                 />
               </StatStrip>
 
-              <Panel title="Activity">
-                <ActivityHeatmap
-                  days={days}
-                  activity={activity}
-                  months={monthly}
-                  checkIns={summary.checkIns}
-                />
-              </Panel>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Panel title="Activity">
+                  <ActivityHeatmap
+                    days={days}
+                    activity={activity}
+                    months={monthly}
+                    checkIns={summary.checkIns}
+                  />
+                </Panel>
 
-              <div className="grid gap-6 md:grid-cols-2">
                 <Panel title="Completion by weekday">
                   <Suspense fallback={<ChartFallback />}>
                     <RateColumnChart
@@ -256,17 +256,20 @@ export function InsightsPage() {
                     />
                   </Suspense>
                 </Panel>
+                {perGoal.length > 0 && (
+                  <Panel title="Completion by goal">
+                    <Suspense fallback={<ChartFallback />}>
+                      <CompletionChart
+                        data={perGoal.map((row) => ({
+                          id: row.id,
+                          goal: row.title,
+                          rate: row.rate,
+                        }))}
+                      />
+                    </Suspense>
+                  </Panel>
+                )}
               </div>
-
-              {perGoal.length > 0 && (
-                <Panel title="Completion by goal">
-                  <Suspense fallback={<ChartFallback />}>
-                    <CompletionChart
-                      data={perGoal.map((row) => ({ id: row.id, goal: row.title, rate: row.rate }))}
-                    />
-                  </Suspense>
-                </Panel>
-              )}
             </div>
           )}
         </>

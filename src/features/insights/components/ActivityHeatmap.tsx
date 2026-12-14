@@ -45,7 +45,7 @@ export function ActivityHeatmap({ days, activity, months, checkIns }: ActivityHe
         role="img"
         aria-label={`Activity heatmap: ${pluralize(checkIns, 'check-in')} in ${pluralize(months.length, 'month')}. The same numbers are in the table below.`}
         className="flex gap-2"
-        style={{ maxWidth: `${String(weeks * 2 + 2)}rem` }}
+        style={{ maxWidth: `${String(weeks * 2.6 + 3)}rem` }}
       >
         <div
           className="mt-5 grid shrink-0 grid-rows-7 gap-0.5 text-xs text-slate-500"

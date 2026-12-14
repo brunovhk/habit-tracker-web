@@ -103,14 +103,14 @@ export function HistoryPage() {
           <MonthNav month={month} min={firstMonth} max={currentMonth} onChange={setMonth} />
 
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <label className="flex max-w-full min-w-0 items-center gap-2 text-sm font-medium text-slate-700">
               Goal
               <select
                 value={selectedGoal?.id ?? ALL_GOALS}
                 onChange={(event) => {
                   setGoalId(event.target.value);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-normal text-ellipsis text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 <option value={ALL_GOALS}>All goals</option>
                 {goals.map((goal) => (

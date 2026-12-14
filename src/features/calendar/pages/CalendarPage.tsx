@@ -119,7 +119,7 @@ export function CalendarPage() {
       )}
 
       {goals.length > 0 && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <Card className="p-4 sm:p-6">
             <MonthNav
               month={month}

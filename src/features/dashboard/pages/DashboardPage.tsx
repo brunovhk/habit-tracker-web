@@ -11,10 +11,11 @@ import { useGoalsStats } from '@/features/stats/hooks/useGoalsStats';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { daysInARow, pluralize } from '@/shared/utils/format';
+import { daysInARow } from '@/shared/utils/format';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
 import { ChartSkeleton, DashboardSkeleton } from '../components/DashboardSkeleton';
+import { greeting, todayMessage } from '../utils/greeting';
 import { summarize } from '../utils/summary';
 
 // Recharts is the heaviest dependency: the KPIs and the checklist paint before it arrives.
@@ -34,25 +35,6 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
       <div className="mt-4">{children}</div>
     </Card>
   );
-}
-
-function greeting(now: Date): string {
-  const hour = now.getHours();
-  if (hour < 12) {
-    return 'Good morning';
-  }
-  return hour < 18 ? 'Good afternoon' : 'Good evening';
-}
-
-/** One encouraging line about today. A day without a check-in is never framed as a failure. */
-function todayMessage(checked: number, total: number): string {
-  if (total > 0 && checked === total) {
-    return 'Every goal is checked in. Nice work.';
-  }
-  const left = total - checked;
-  return checked === 0
-    ? `${pluralize(left, 'goal')} to check in today.`
-    : `${String(checked)} done, ${String(left)} to go.`;
 }
 
 export function DashboardPage() {

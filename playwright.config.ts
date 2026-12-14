@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:5173';
+// `E2E_PORT` lets the suite use another port when 5173 is taken by a dev server of its own.
+const PORT = Number(process.env.E2E_PORT ?? 5173);
+const BASE_URL = `http://localhost:${String(PORT)}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -11,7 +13,7 @@ export default defineConfig({
   use: { baseURL: BASE_URL, trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run dev',
+    command: `npm run dev -- --port ${String(PORT)}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
   },

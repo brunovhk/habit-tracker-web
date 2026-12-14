@@ -1,6 +1,7 @@
-import { screen } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { signedInHandlers } from '@/test/api';
+import { signedInHandlers, signedOutHandlers } from '@/test/api';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -38,5 +39,28 @@ describe('App shell and dashboard', () => {
       'aria-expanded',
       'true',
     );
+  });
+
+  it('warns inside the shell when the connection drops', async () => {
+    renderApp();
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
+
+    act(() => {
+      onlineManager.setOnline(false);
+    });
+
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
+  });
+
+  it('warns on the sign-in page too', async () => {
+    server.use(...signedOutHandlers());
+    renderApp('/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+
+    act(() => {
+      onlineManager.setOnline(false);
+    });
+
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
   });
 });

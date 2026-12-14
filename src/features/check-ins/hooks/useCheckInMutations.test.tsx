@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query';
+import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { toast } from 'sonner';
@@ -203,6 +203,46 @@ describe('useCheckIn (optimistic)', () => {
     });
     // Nothing to restore, and no phantom entry is left behind.
     expect(queryClient.getQueryData<CheckIn[]>(key) ?? []).toEqual([]);
+  });
+});
+
+describe('useCheckIn while offline', () => {
+  it('keeps the optimistic check-in, sends nothing, and resumes when the connection returns', async () => {
+    const { queryClient, wrapper } = setup();
+    let posts = 0;
+    const saved = makeCheckIn({ id: 'server-1', date: DAY });
+    server.use(
+      http.post(`${API_URL}/goals/${GOAL}/check-ins`, () => {
+        posts += 1;
+        return HttpResponse.json(saved, { status: 201 });
+      }),
+      http.get(`${API_URL}/goals/${GOAL}/check-ins`, () => HttpResponse.json([earlier, saved])),
+    );
+    act(() => {
+      onlineManager.setOnline(false);
+    });
+    const { result } = renderHook(() => useCheckIn(GOAL, MONTH), { wrapper });
+
+    act(() => {
+      result.current.mutate({ day: DAY });
+    });
+
+    // Paused, not failed: the entry stays on screen and no request went out.
+    await waitFor(() => {
+      expect(result.current.isPaused).toBe(true);
+    });
+    expect(queryClient.getQueryData<CheckIn[]>(key)?.at(-1)?.id).toBe(`optimistic-${DAY}`);
+    expect(posts).toBe(0);
+    expect(toast.error).not.toHaveBeenCalled();
+
+    act(() => {
+      onlineManager.setOnline(true);
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(posts).toBe(1);
   });
 });
 

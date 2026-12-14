@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useAuthMutations';
 import { Button } from '@/shared/components/Button';
+import { OfflineBanner } from '@/shared/components/OfflineBanner';
 import { cn } from '@/shared/utils/cn';
 
 interface NavItem {
@@ -97,6 +98,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
+        <OfflineBanner />
         <header className="sticky top-0 z-10 border-b border-slate-200 bg-white md:hidden">
           <div className="flex items-center justify-between px-4 py-3">
             <Brand />

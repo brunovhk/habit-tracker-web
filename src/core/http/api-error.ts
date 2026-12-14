@@ -20,17 +20,35 @@ export class ApiError extends Error {
   readonly status: number | null;
   /** Every message the API reported, e.g. one per failed validation rule. */
   readonly messages: readonly string[];
+  /** From the `Retry-After` header of a 429, when the browser exposes it. */
+  readonly retryAfterSeconds: number | null;
 
-  constructor(message: string, status: number | null, messages: readonly string[] = []) {
+  constructor(
+    message: string,
+    status: number | null,
+    messages: readonly string[] = [],
+    retryAfterSeconds: number | null = null,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.messages = messages;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 
   get isNetworkError(): boolean {
     return this.status === null;
   }
+}
+
+/** `Retry-After` as a number of seconds; an HTTP date or anything unreadable gives `null`. */
+function parseRetryAfter(value: unknown): number | null {
+  const text = typeof value === 'number' ? String(value) : value;
+  if (typeof text !== 'string' || !/^\d+$/.test(text.trim())) {
+    return null;
+  }
+  const seconds = Number(text);
+  return seconds > 0 ? seconds : null;
 }
 
 export function isApiError(error: unknown): error is ApiError {
@@ -56,6 +74,7 @@ export function normalizeError(error: unknown): ApiError {
       messages[0] ?? FALLBACK_MESSAGES[status] ?? 'Something went wrong. Please try again.',
       status,
       messages,
+      status === 429 ? parseRetryAfter(error.response.headers['retry-after']) : null,
     );
   }
 

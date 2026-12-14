@@ -121,6 +121,27 @@ describe('apiClient', () => {
     expect(refreshes).toBe(0);
   });
 
+  it('tells the user how long to wait when the API says so', async () => {
+    server.use(
+      http.get(`${API_URL}/goals`, () =>
+        HttpResponse.json(
+          { statusCode: 429, message: 'Too many requests' },
+          { status: 429, headers: { 'Retry-After': '30' } },
+        ),
+      ),
+    );
+
+    await expect(apiClient.get('/goals')).rejects.toMatchObject({
+      status: 429,
+      retryAfterSeconds: 30,
+    });
+
+    expect(toast.error).toHaveBeenCalledWith('Too many requests', {
+      id: 'rate-limit',
+      description: 'Try again in 30 seconds.',
+    });
+  });
+
   it('shows a single rate-limit toast on a 429 and rejects with a normalized error', async () => {
     server.use(
       http.get(`${API_URL}/goals`, () => apiError(429, 'Too many requests, try again later')),

@@ -2,6 +2,7 @@ import axios, { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { env } from '@/core/config/env';
 import { clearAccessToken, emitSessionExpired, getAccessToken } from '@/core/auth/token-store';
+import { pluralize } from '@/shared/utils/format';
 import { normalizeError } from './api-error';
 import { refreshSession } from './session';
 
@@ -61,7 +62,12 @@ apiClient.interceptors.response.use(
 
     const apiError = normalizeError(error);
     if (apiError.status === 429) {
-      toast.error(apiError.message, { id: RATE_LIMIT_TOAST_ID });
+      toast.error(apiError.message, {
+        id: RATE_LIMIT_TOAST_ID,
+        ...(apiError.retryAfterSeconds !== null && {
+          description: `Try again in ${pluralize(apiError.retryAfterSeconds, 'second')}.`,
+        }),
+      });
     }
     throw apiError;
   },

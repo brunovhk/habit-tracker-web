@@ -19,3 +19,6 @@ export const RegisterPage = lazy(() =>
 export const CalendarPage = lazy(() =>
   import('@/features/calendar/pages/CalendarPage').then((m) => ({ default: m.CalendarPage })),
 );
+export const HistoryPage = lazy(() =>
+  import('@/features/history/pages/HistoryPage').then((m) => ({ default: m.HistoryPage })),
+);

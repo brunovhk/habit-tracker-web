@@ -44,10 +44,7 @@ export function socialPreviewHtml({ screenshot, font }: SocialPreviewAssets): st
 <body>
   <div class="copy">
     <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#4f46e5" />
-        <path d="M9.5 16.5l4.5 4.5 8.5-9.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4f46e5"/><rect x="5.2" y="5.2" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="11.4" y="5.2" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="17.6" y="5.2" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="23.8" y="5.2" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="5.2" y="11.4" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="11.4" y="11.4" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="17.6" y="11.4" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="23.8" y="11.4" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="5.2" y="17.6" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="11.4" y="17.6" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="17.6" y="17.6" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="23.8" y="17.6" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="5.2" y="23.8" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="11.4" y="23.8" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="17.6" y="23.8" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><rect x="23.8" y="23.8" width="5" height="5" rx="1.3" fill="#fff" fill-opacity=".2"/><path d="M8.5 17l5.2 5.2L23.6 10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9.6" r="2.7" fill="#fbbf24" stroke="#4f46e5" stroke-width="1.2"/></svg>
       Habit Tracker
     </div>
     <h1>Build habits that stick.</h1>

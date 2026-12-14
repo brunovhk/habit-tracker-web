@@ -27,8 +27,8 @@ const GOALS = [
   ...goal,
   timezone: null,
   isArchived: false,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
+  createdAt: new Date(Date.now() - 140 * DAY).toISOString(),
+  updatedAt: new Date(Date.now() - 140 * DAY).toISOString(),
 }));
 
 const STATS: Record<string, [number, number, number, number]> = {
@@ -37,20 +37,45 @@ const STATS: Record<string, [number, number, number, number]> = {
   g3: [0, 7, 41, 33],
 };
 
+const NOTES: Record<string, string> = {
+  'g1-0': 'Chapter 12, finally getting good.',
+  'g1-6': 'Finished the second part.',
+  'g1-19': 'Read on the train.',
+  'g2-1': '5 km, easy pace.',
+  'g2-15': 'Rainy, ran anyway.',
+  'g3-4': 'Morning pages about the trip.',
+};
+
 function isoDay(daysAgo: number): string {
   return new Date(Date.now() - daysAgo * DAY).toISOString().slice(0, 10);
 }
 
+/** A stable number in [0, 1) per goal and day, so the pictures are the same on every run. */
+function chance(seed: number, day: number): number {
+  let hash = (Math.imul(seed, 374761393) + Math.imul(day, 668265263)) >>> 0;
+  hash = Math.imul(hash ^ (hash >>> 13), 1274126177) >>> 0;
+  return ((hash ^ (hash >>> 16)) >>> 0) / 2 ** 32;
+}
+
+// Share of days done by goal, so the heatmap and the charts show different shapes.
+const RATES: Record<string, number> = { g1: 0.9, g2: 0.6, g3: 0.45 };
+
 function checkInsFor(id: string) {
-  const skipped = GOALS.find((goal) => goal.id === id)?.skip ?? [];
-  // `g3` has not checked in today, so the dashboard shows both states.
-  return Array.from({ length: 40 }, (_, daysAgo) => daysAgo)
-    .filter((daysAgo) => !skipped.includes(daysAgo) && !(id === 'g3' && daysAgo === 0))
+  const seed = Number(id.slice(1));
+  // Recent days follow the streaks shown in the stats; older days are scattered.
+  return Array.from({ length: 130 }, (_, daysAgo) => daysAgo)
+    .filter((daysAgo) => {
+      if (id === 'g3' && daysAgo === 0) {
+        return false;
+      }
+      const streak = STATS[id]?.[0] ?? 0;
+      return daysAgo < streak || chance(seed, daysAgo) < (RATES[id] ?? 0.5);
+    })
     .map((daysAgo) => ({
       id: `${id}-${String(daysAgo)}`,
       goalId: id,
       date: isoDay(daysAgo),
-      note: null,
+      note: NOTES[`${id}-${String(daysAgo)}`] ?? null,
       createdAt: `${isoDay(daysAgo)}T08:00:00.000Z`,
     }));
 }
@@ -88,12 +113,12 @@ async function mockApi(page: Page, signedIn = true): Promise<void> {
   );
 }
 
-async function settle(page: Page): Promise<void> {
+async function settle(page: Page, extra = 0): Promise<void> {
   await page.waitForLoadState('networkidle');
   // The dev server adds a TanStack Query devtools button that is not part of the app.
   await page.addStyleTag({ content: '.tsqd-parent-container { display: none !important; }' });
   // Let the bars finish drawing and the animations end before the picture is taken.
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1200 + extra);
 }
 
 test.describe('README screenshots', () => {
@@ -127,6 +152,49 @@ test.describe('README screenshots', () => {
     await expect(page.getByRole('grid')).toBeVisible();
     await settle(page);
     await page.screenshot({ path: `${OUT}/goal-detail.png` });
+  });
+
+  test('calendar', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/calendar');
+    await expect(page.getByRole('grid', { name: 'Check-ins of all goals' })).toBeVisible();
+    await settle(page);
+    await page.screenshot({
+      path: `${OUT}/calendar.png`,
+      clip: { x: 0, y: 0, width: 1280, height: 820 },
+    });
+  });
+
+  test('history', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/history');
+    await expect(page.getByLabel('Only with notes')).toBeVisible();
+    await page.getByLabel('Only with notes').check();
+    await settle(page);
+    await page.screenshot({
+      path: `${OUT}/history.png`,
+      clip: { x: 0, y: 0, width: 1280, height: 640 },
+    });
+  });
+
+  test('insights', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/insights');
+    await expect(page.getByRole('img', { name: /Activity heatmap/ })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Completion rate per goal' })).toBeAttached();
+    await settle(page, 1500);
+    await page.screenshot({ path: `${OUT}/insights.png`, fullPage: true });
+  });
+
+  test('achievements', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/achievements');
+    await expect(page.getByRole('heading', { name: 'Streaks', level: 2 })).toBeVisible();
+    await settle(page);
+    await page.screenshot({
+      path: `${OUT}/achievements.png`,
+      clip: { x: 0, y: 0, width: 1280, height: 900 },
+    });
   });
 
   test('sign in', async ({ page }) => {

@@ -3,7 +3,17 @@ import { GuestRoute } from '@/features/auth/components/GuestRoute';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { AppShell } from '@/layouts/AppShell';
 import { AuthLayout } from '@/layouts/AuthLayout';
-import { DashboardPage, GoalDetailPage, GoalsPage, LoginPage, RegisterPage } from './lazy-pages';
+import {
+  AchievementsPage,
+  CalendarPage,
+  DashboardPage,
+  GoalDetailPage,
+  GoalsPage,
+  HistoryPage,
+  InsightsPage,
+  LoginPage,
+  RegisterPage,
+} from './lazy-pages';
 import { RouteError } from '@/shared/components/RouteError';
 
 export const routes: RouteObject[] = [
@@ -37,6 +47,10 @@ export const routes: RouteObject[] = [
                   { index: true, element: <DashboardPage /> },
                   { path: 'goals', element: <GoalsPage /> },
                   { path: 'goals/:goalId', element: <GoalDetailPage /> },
+                  { path: 'calendar', element: <CalendarPage /> },
+                  { path: 'history', element: <HistoryPage /> },
+                  { path: 'insights', element: <InsightsPage /> },
+                  { path: 'achievements', element: <AchievementsPage /> },
                 ],
               },
             ],

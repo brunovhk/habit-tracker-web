@@ -16,3 +16,17 @@ export const LoginPage = lazy(() =>
 export const RegisterPage = lazy(() =>
   import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
 );
+export const CalendarPage = lazy(() =>
+  import('@/features/calendar/pages/CalendarPage').then((m) => ({ default: m.CalendarPage })),
+);
+export const HistoryPage = lazy(() =>
+  import('@/features/history/pages/HistoryPage').then((m) => ({ default: m.HistoryPage })),
+);
+export const AchievementsPage = lazy(() =>
+  import('@/features/achievements/pages/AchievementsPage').then((m) => ({
+    default: m.AchievementsPage,
+  })),
+);
+export const InsightsPage = lazy(() =>
+  import('@/features/insights/pages/InsightsPage').then((m) => ({ default: m.InsightsPage })),
+);

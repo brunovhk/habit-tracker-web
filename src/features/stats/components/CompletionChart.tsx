@@ -55,6 +55,7 @@ export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) 
             />
             <Tooltip cursor={{ fill: '#f1f5f9' }} formatter={formatPercent} />
             <Bar
+              isAnimationActive={false}
               dataKey="rate"
               name="Completion rate"
               fill={CHART_COLORS.accent}

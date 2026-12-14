@@ -109,7 +109,15 @@ for (const [name, width, height] of [
   test.describe(`layout on ${name}`, () => {
     test.use({ viewport: { width, height } });
 
-    for (const path of ['/', '/goals', '/goals/g1']) {
+    for (const path of [
+      '/',
+      '/goals',
+      '/goals/g1',
+      '/calendar',
+      '/history',
+      '/insights',
+      '/achievements',
+    ]) {
       test(`${path} does not scroll sideways`, async ({ page }) => {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

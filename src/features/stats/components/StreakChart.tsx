@@ -60,6 +60,7 @@ export function StreakChart({ data }: { data: readonly StreakDatum[] }) {
               formatter={(value: string) => <span className="text-slate-600">{value}</span>}
             />
             <Bar
+              isAnimationActive={false}
               dataKey="current"
               name="Current streak"
               fill={CHART_COLORS.accent}
@@ -67,6 +68,7 @@ export function StreakChart({ data }: { data: readonly StreakDatum[] }) {
               radius={[0, 4, 4, 0]}
             />
             <Bar
+              isAnimationActive={false}
               dataKey="longest"
               name="Longest streak"
               fill={CHART_COLORS.record}

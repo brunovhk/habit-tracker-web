@@ -9,17 +9,22 @@ import { fetchCurrentUser } from '../api/auth.api';
 import type { User } from '../schemas/auth.schemas';
 import { AuthContext, type AuthContextValue } from './auth-context';
 
-/** Restores a session on page load: the refresh cookie yields a token, then the user is loaded. */
+/**
+ * Restores a session on page load: the refresh cookie yields a token, then the user is loaded.
+ * A rate limit (429) says nothing about the cookie, so it is rethrown instead of being read as
+ * "signed out", and the user can try again.
+ */
 async function bootstrapSession(): Promise<User | null> {
   try {
     await refreshSession();
     return await fetchCurrentUser();
   } catch (error: unknown) {
     clearAccessToken();
-    if (isApiError(error)) {
-      return null;
+    if (isApiError(error) && error.status === 429) {
+      throw error;
     }
-    throw error;
+    // Anything else (no session, unreachable API, malformed profile) means signed out.
+    return null;
   }
 }
 
@@ -44,12 +49,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthContextValue>(() => {
+    const retry = () => {
+      void session.refetch();
+    };
     const user = session.data ?? null;
-    if (session.isPending) {
-      return { status: 'loading', user: null };
+    if (session.isPending || (session.isError && session.isFetching)) {
+      return { status: 'loading', user: null, retry };
     }
-    return { status: user ? 'authenticated' : 'unauthenticated', user };
-  }, [session.data, session.isPending]);
+    if (session.isError) {
+      return { status: 'unavailable', user: null, retry };
+    }
+    return { status: user ? 'authenticated' : 'unauthenticated', user, retry };
+  }, [session]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

@@ -4,9 +4,10 @@ import { normalizeError } from '@/core/http/api-error';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { CheckInHeatmap } from '@/features/check-ins/components/CheckInHeatmap';
 import { CheckInToggle } from '@/features/check-ins/components/CheckInToggle';
-import { StatTile } from '@/features/stats/components/StatTile';
+import { StatStrip, StatTile } from '@/features/stats/components/StatTile';
 import { useGoalStats } from '@/features/stats/hooks/useGoalStats';
 import { Button } from '@/shared/components/Button';
+import { Card } from '@/shared/components/Card';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { daysInARow } from '@/shared/utils/format';
 import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
@@ -95,18 +96,20 @@ export function GoalDetailPage() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatStrip className="mt-6">
         <StatTile
           label="Current streak"
           value={show(numbers?.currentStreak)}
           hint={daysInARow(numbers?.currentStreak ?? null)}
           icon={Flame}
+          tone="warm"
         />
         <StatTile
           label="Longest streak"
           value={show(numbers?.longestStreak)}
           hint={daysInARow(numbers?.longestStreak ?? null)}
           icon={Trophy}
+          tone="warm"
         />
         <StatTile
           label="Completion rate"
@@ -119,16 +122,16 @@ export function GoalDetailPage() {
           value={show(numbers?.totalCheckIns)}
           icon={CalendarCheck}
         />
-      </div>
+      </StatStrip>
       {stats.isError && (
         <p role="alert" className="mt-3 text-sm text-red-700">
           {normalizeError(stats.error).message}
         </p>
       )}
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <Card className="mt-6 p-4 sm:p-6">
         <CheckInHeatmap goalId={goal.data.id} timezone={timezone} createdAt={goal.data.createdAt} />
-      </div>
+      </Card>
     </section>
   );
 }

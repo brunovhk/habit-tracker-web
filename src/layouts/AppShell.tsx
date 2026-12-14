@@ -3,6 +3,7 @@ import { Suspense, useCallback, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useAuthMutations';
+import { Brand } from '@/shared/components/Brand';
 import { Button } from '@/shared/components/Button';
 import { OfflineBanner } from '@/shared/components/OfflineBanner';
 import { PageFallback } from '@/shared/components/PageFallback';
@@ -41,21 +42,19 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               )
             }
           >
-            <Icon className="size-5" aria-hidden="true" />
-            {label}
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={cn('size-5', isActive ? 'text-indigo-600' : 'text-slate-400')}
+                  aria-hidden="true"
+                />
+                {label}
+              </>
+            )}
           </NavLink>
         </li>
       ))}
     </ul>
-  );
-}
-
-function Brand() {
-  return (
-    <div className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-      <Target className="size-6 text-indigo-600" aria-hidden="true" />
-      Habit Tracker
-    </div>
   );
 }
 
@@ -65,10 +64,18 @@ function UserPanel() {
 
   return (
     <div className="border-t border-slate-200 pt-4">
-      <p className="truncate px-3 text-sm font-medium text-slate-900">
-        {user?.name ?? user?.email}
-      </p>
-      {user?.name && <p className="truncate px-3 text-xs text-slate-500">{user.email}</p>}
+      <div className="flex items-center gap-3 px-3">
+        <span
+          aria-hidden="true"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700"
+        >
+          {(user?.name ?? user?.email ?? '?').charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-slate-900">{user?.name ?? user?.email}</p>
+          {user?.name && <p className="truncate text-xs text-slate-500">{user.email}</p>}
+        </div>
+      </div>
       <Button
         variant="ghost"
         loading={logout.isPending}
@@ -95,7 +102,7 @@ export function AppShell() {
   return (
     <div className="min-h-screen md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
       <SkipLink />
-      <aside className="hidden flex-col justify-between border-r border-slate-200 bg-white p-4 md:flex">
+      <aside className="hidden flex-col justify-between border-r border-slate-200/80 bg-white p-4 md:flex">
         <div>
           <div className="mb-6 px-3 py-2">
             <Brand />
@@ -109,7 +116,7 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-col">
         <OfflineBanner />
-        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white md:hidden">
+        <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm md:hidden">
           <div className="flex items-center justify-between px-4 py-3">
             <Brand />
             <button
@@ -138,7 +145,7 @@ export function AppShell() {
           ref={mainRef}
           id={MAIN_CONTENT_ID}
           tabIndex={-1}
-          className="flex-1 p-4 outline-none sm:p-6 lg:p-8"
+          className="mx-auto w-full max-w-6xl flex-1 p-4 outline-none sm:p-6 lg:px-10 lg:py-8"
         >
           <Suspense fallback={<PageFallback />}>
             <Outlet />

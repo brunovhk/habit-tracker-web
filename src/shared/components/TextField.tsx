@@ -25,7 +25,7 @@ export function TextField({ label, error, hint, className, id, ref, ...props }: 
         aria-invalid={error ? true : undefined}
         aria-describedby={cn(error && errorId, hint && hintId) || undefined}
         className={cn(
-          'block w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-sm focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-indigo-600',
+          'block w-full rounded-lg border bg-white px-3 py-2.5 text-sm shadow-card transition-colors placeholder:text-slate-400 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-indigo-600',
           error ? 'border-red-500' : 'border-slate-300',
           className,
         )}

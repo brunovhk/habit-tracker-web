@@ -28,7 +28,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
           ref.current.close();
         }
       }}
-      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-slate-900/40"
+      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-0 shadow-raised backdrop:bg-slate-900/50 backdrop:backdrop-blur-[2px]"
     >
       {open && (
         <div className="p-6">
@@ -40,7 +40,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
               type="button"
               aria-label="Close dialog"
               onClick={onClose}
-              className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+              className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
             >
               <X className="size-5" aria-hidden="true" />
             </button>

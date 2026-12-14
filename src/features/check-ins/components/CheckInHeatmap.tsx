@@ -101,7 +101,7 @@ export function CheckInHeatmap({ goalId, timezone, createdAt }: CheckInHeatmapPr
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="mx-auto max-w-lg">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold" aria-live="polite">
           {formatMonthLabel(month)}
@@ -208,13 +208,14 @@ export function CheckInHeatmap({ goalId, timezone, createdAt }: CheckInHeatmapPr
                     handleKeyDown(event, day);
                   }}
                   className={cn(
-                    'group relative flex aspect-square items-center justify-center rounded-md text-xs font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-indigo-600',
-                    state === 'checked' && 'bg-indigo-600 text-white',
+                    'group tabular relative flex aspect-square items-center justify-center rounded-lg text-sm font-medium outline-offset-2 transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-indigo-600 motion-reduce:transition-none motion-reduce:hover:scale-100',
+                    state === 'checked' &&
+                      'bg-indigo-600 text-white shadow-sm shadow-indigo-900/25',
                     state === 'missed' && 'bg-slate-100 text-slate-600',
                     state === 'loading' &&
                       'animate-pulse bg-slate-100 text-slate-500 motion-reduce:animate-none',
                     state === 'upcoming' && 'border border-dashed border-slate-300 text-slate-500',
-                    day === today && 'ring-2 ring-slate-900 ring-offset-2',
+                    day === today && 'ring-2 ring-indigo-600 ring-offset-2',
                   )}
                 >
                   {Number(day.slice(8))}

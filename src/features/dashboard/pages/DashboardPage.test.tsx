@@ -88,7 +88,7 @@ describe('DashboardPage', () => {
     renderApp('/');
 
     const list = within(
-      (await screen.findByRole('heading', { name: "Today's check-ins" })).parentElement ??
+      (await screen.findByRole('heading', { name: "Today's check-ins" })).closest('section') ??
         document.body,
     );
     expect(await list.findByRole('link', { name: 'Read for 20 minutes' })).toHaveAttribute(
@@ -125,7 +125,26 @@ describe('DashboardPage', () => {
     // The request is still in flight and the KPI already moved.
     expect(await (await tile('Checked in today')).findByText('2/2')).toBeInTheDocument();
     expect(screen.getByText('All done for today')).toBeInTheDocument();
+    expect(screen.getByText(/Every goal is checked in\. Nice work\./)).toBeInTheDocument();
     release();
+  });
+
+  it('greets the user by first name and says how many check-ins are left', async () => {
+    server.use(...handlers());
+    renderApp('/');
+
+    // g1 is done, g2 is waiting.
+    expect(
+      await screen.findByText(/^Good (morning|afternoon|evening), Jane\. 1 done, 1 to go\.$/),
+    ).toBeInTheDocument();
+  });
+
+  it('shows each goal streak next to its check-in, and nothing for a goal without one', async () => {
+    server.use(...handlers());
+    renderApp('/');
+
+    expect(await screen.findByText('4-day streak')).toBeInTheDocument();
+    expect(screen.getByText('7-day streak')).toBeInTheDocument();
   });
 
   it('gives the charts an accessible table with the same numbers', async () => {

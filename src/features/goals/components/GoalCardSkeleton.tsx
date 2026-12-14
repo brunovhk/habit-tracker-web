@@ -3,7 +3,7 @@ import { Skeleton } from '@/shared/components/Skeleton';
 /** Same footprint as `GoalCard`, so the list does not jump when goals arrive. */
 export function GoalCardSkeleton() {
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <li className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
           <Skeleton className="h-5 w-2/3" />

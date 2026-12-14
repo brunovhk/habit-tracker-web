@@ -79,7 +79,7 @@ export function GoalsPage() {
       </div>
 
       <div
-        className="mt-6 inline-flex rounded-lg border border-slate-200 bg-white p-1"
+        className="mt-6 inline-flex gap-1 rounded-lg bg-slate-100 p-1"
         role="group"
         aria-label="Filter goals"
       >
@@ -92,8 +92,10 @@ export function GoalsPage() {
               setFilter(option);
             }}
             className={cn(
-              'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-              filter === option ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100',
+              'rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600',
+              filter === option
+                ? 'bg-white text-slate-900 shadow-card'
+                : 'text-slate-600 hover:text-slate-900',
             )}
           >
             {FILTER_LABELS[option]}

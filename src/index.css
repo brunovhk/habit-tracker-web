@@ -7,3 +7,23 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* The mobile navigation slides in; people who ask for reduced motion get it instantly. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+dialog.drawer[open] {
+  animation: drawer-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer[open] {
+    animation: none;
+  }
+}

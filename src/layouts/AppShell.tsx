@@ -1,11 +1,12 @@
-import { LayoutDashboard, LogOut, Menu, Target, X, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { LayoutDashboard, LogOut, Menu, Target, type LucideIcon } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useAuthMutations';
 import { Button } from '@/shared/components/Button';
 import { OfflineBanner } from '@/shared/components/OfflineBanner';
 import { cn } from '@/shared/utils/cn';
+import { MobileNavDrawer } from './MobileNavDrawer';
 
 interface NavItem {
   label: string;
@@ -82,9 +83,12 @@ function UserPanel() {
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[16rem_1fr]">
+    <div className="min-h-screen md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="hidden flex-col justify-between border-r border-slate-200 bg-white p-4 md:flex">
         <div>
           <div className="mb-6 px-3 py-2">
@@ -104,33 +108,25 @@ export function AppShell() {
             <Brand />
             <button
               type="button"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               onClick={() => {
-                setMenuOpen((open) => !open);
+                setMenuOpen(true);
               }}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
             >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              <Menu className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <nav
-            id="mobile-nav"
-            aria-label="Mobile navigation"
-            hidden={!menuOpen}
-            className="border-t border-slate-200 p-3"
-          >
-            <NavLinks
-              onNavigate={() => {
-                setMenuOpen(false);
-              }}
-            />
-            <div className="mt-3">
-              <UserPanel />
-            </div>
-          </nav>
         </header>
+
+        <MobileNavDrawer open={menuOpen} onClose={closeMenu} footer={<UserPanel />}>
+          <nav aria-label="Mobile navigation">
+            <NavLinks onNavigate={closeMenu} />
+          </nav>
+        </MobileNavDrawer>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />

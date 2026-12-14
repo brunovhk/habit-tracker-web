@@ -137,7 +137,7 @@ export function GoalsPage() {
           />
         )}
         {goals.data && goals.data.length > 0 && (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {goals.data.map((goal) => (
               <GoalCard
                 key={goal.id}

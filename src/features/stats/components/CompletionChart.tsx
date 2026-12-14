@@ -1,5 +1,12 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CHART_COLORS, chartHeight, formatGoalTick, formatPercent } from './chart-theme';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
+import {
+  CHART_COLORS,
+  NARROW_QUERY,
+  chartHeight,
+  formatGoalTick,
+  formatPercent,
+} from './chart-theme';
 
 export interface CompletionDatum {
   id: string;
@@ -11,6 +18,8 @@ export interface CompletionDatum {
 /** Completion rate per goal, ranked from highest to lowest, in a single hue. */
 export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) {
   const ranked = [...data].sort((a, b) => b.rate - a.rate);
+
+  const narrow = useMediaQuery(NARROW_QUERY);
 
   return (
     <figure>
@@ -38,9 +47,9 @@ export function CompletionChart({ data }: { data: readonly CompletionDatum[] }) 
             <YAxis
               type="category"
               dataKey="goal"
-              width={130}
+              width={narrow ? 92 : 130}
               tick={{ fill: CHART_COLORS.text, fontSize: 12 }}
-              tickFormatter={formatGoalTick}
+              tickFormatter={(value: string) => formatGoalTick(value, narrow)}
               axisLine={false}
               tickLine={false}
             />

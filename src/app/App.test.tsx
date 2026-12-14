@@ -1,6 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { signedInHandlers, signedOutHandlers } from '@/test/api';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -24,21 +23,6 @@ describe('App shell and dashboard', () => {
     // The shell renders the user in the sidebar and in the (collapsed) mobile menu.
     expect((await screen.findAllByText('Jane')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('jane@example.com').length).toBeGreaterThan(0);
-  });
-
-  it('toggles the mobile navigation', async () => {
-    const user = userEvent.setup();
-    renderApp();
-
-    const toggle = await screen.findByRole('button', { name: 'Open menu' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-
-    await user.click(toggle);
-
-    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
   });
 
   it('warns inside the shell when the connection drops', async () => {

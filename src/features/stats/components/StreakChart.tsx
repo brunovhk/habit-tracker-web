@@ -8,7 +8,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CHART_COLORS, chartHeight, formatDays, formatGoalTick } from './chart-theme';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
+import { CHART_COLORS, NARROW_QUERY, chartHeight, formatDays, formatGoalTick } from './chart-theme';
 
 export interface StreakDatum {
   id: string;
@@ -19,6 +20,8 @@ export interface StreakDatum {
 
 /** Current streak (accent) against the longest streak ever (context), one pair of bars per goal. */
 export function StreakChart({ data }: { data: readonly StreakDatum[] }) {
+  const narrow = useMediaQuery(NARROW_QUERY);
+
   return (
     <figure>
       <div
@@ -44,9 +47,9 @@ export function StreakChart({ data }: { data: readonly StreakDatum[] }) {
             <YAxis
               type="category"
               dataKey="goal"
-              width={130}
+              width={narrow ? 92 : 130}
               tick={{ fill: CHART_COLORS.text, fontSize: 12 }}
-              tickFormatter={formatGoalTick}
+              tickFormatter={(value: string) => formatGoalTick(value, narrow)}
               axisLine={false}
               tickLine={false}
             />

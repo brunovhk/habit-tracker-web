@@ -18,7 +18,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/test/**', 'src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/vite-env.d.ts'],
-      reporter: ['text', 'text-summary', 'lcov', 'html'],
+      reporter: ['text', 'text-summary', 'json-summary', 'lcov', 'html'],
       // A floor a little under what the suite measures, so a regression fails CI without
       // making unrelated changes flaky. Raise it when coverage grows.
       thresholds: { statements: 98, lines: 98, functions: 98, branches: 93 },

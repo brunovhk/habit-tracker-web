@@ -4,8 +4,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 // The API does not enable CORS, so the dev server proxies `/api` to it and the
-// browser only ever talks to its own origin.
-const API_TARGET = 'http://localhost:3000';
+// browser only ever talks to its own origin. `API_PROXY_TARGET` points the proxy at an API that
+// is not on port 3000 (CI, or a throwaway stack next to a running one).
+const API_TARGET = process.env.API_PROXY_TARGET ?? 'http://localhost:3000';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

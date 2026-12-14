@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { API_URL, emptyStats, makeGoal, signedInHandlers } from '@/test/api';
+import { API_URL, emptyStats, makeGoal, signedInHandlers, testUser } from '@/test/api';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -121,6 +121,16 @@ describe('mobile navigation drawer', () => {
 
     expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('signed-in user panel', () => {
+  it('falls back to the email, and its initial, when the account has no name', async () => {
+    server.use(...signedInHandlers({ ...testUser, name: null }));
+    renderApp();
+
+    expect((await screen.findAllByText('jane@example.com')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('J').length).toBeGreaterThan(0);
   });
 });
 

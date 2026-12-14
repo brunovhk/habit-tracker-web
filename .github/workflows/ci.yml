@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm run build
+
+  test:
+    name: Unit and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run tests with coverage
+        # The coverage floor in vitest.config.ts fails this step when coverage drops.
+        run: npm run test:coverage
+      - name: Publish coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: |
+          node -e "
+          const total = require('./coverage/coverage-summary.json').total;
+          const rows = ['statements', 'branches', 'functions', 'lines']
+            .map((key) => '| ' + key + ' | ' + total[key].pct + '% |')
+            .join('\n');
+          console.log('## Coverage\n\n| Metric | Covered |\n| --- | --- |\n' + rows);
+          " >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: warn
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The app refuses to start without it, and the .env file is not in the repository.
+      VITE_API_BASE_URL: /api
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out habit-tracker-api
+        uses: actions/checkout@v7
+        with:
+          repository: brunovhk/habit-tracker-api
+          # Pinned: the app needs API 2.0.0 or newer (refresh token in an HttpOnly cookie).
+          ref: v2.0.0
+          path: api
+      - name: Configure the API
+        working-directory: api
+        # Throwaway values for a database and a token key that live only for this job.
+        run: |
+          cat > .env <<'ENV'
+          NODE_ENV=development
+          PORT=3000
+          POSTGRES_USER=habit_tracker
+          POSTGRES_PASSWORD=ci_only_password
+          POSTGRES_DB=habit_tracker
+          JWT_SECRET=ci-only-key-not-a-secret-0123456789abcdefghij
+          AUTH_RATE_LIMIT=10000
+          CORS_ORIGIN=
+          ENV
+      - name: Start the API and its database
+        working-directory: api
+        run: docker compose up --build -d --wait
+      - name: Wait for the API
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://localhost:3000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'The API did not answer in time.'
+          exit 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run the Playwright suite
+        run: npm run test:e2e
+      - name: Upload the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+      - name: Show the API logs
+        if: ${{ failure() }}
+        working-directory: api
+        run: docker compose logs api
+      - name: Stop the API
+        if: ${{ always() }}
+        working-directory: api
+        run: docker compose down --volumes

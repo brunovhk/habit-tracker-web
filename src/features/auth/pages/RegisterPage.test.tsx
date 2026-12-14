@@ -105,6 +105,17 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('leaves the rate-limit message to the toast and shows no form error', async () => {
+    const user = await openRegister();
+    server.use(http.post(`${API_URL}/auth/register`, () => apiError(429, 'Too many requests')));
+
+    await fillValidForm(user);
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByRole('button', { name: 'Create account' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('maps server validation messages onto their fields', async () => {
     const user = await openRegister();
     server.use(

@@ -98,6 +98,12 @@ describe('GoalsPage list', () => {
     await screen.findByText('No active goals yet');
     await user.click(screen.getByRole('button', { name: 'Archived' }));
     expect(await screen.findByText('No archived goals')).toBeInTheDocument();
+    // Nothing to create from the archive, so the empty state offers no action.
+    expect(
+      within(screen.getByText('No archived goals').closest('div') ?? document.body).queryByRole(
+        'button',
+      ),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'All' }));
     expect(await screen.findByText('No goals yet')).toBeInTheDocument();
 
@@ -199,6 +205,22 @@ describe('GoalsPage create and edit', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Create goal' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Database is down');
+  });
+
+  it('leaves the rate-limit message to the toast and keeps the dialog open without an alert', async () => {
+    const user = await openGoals(
+      ...goalsHandlers(),
+      http.post(`${API_URL}/goals`, () => apiError(429, 'Too many requests')),
+    );
+    await screen.findByText('Read for 20 minutes');
+
+    await user.click(screen.getByRole('button', { name: 'New goal' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New goal' });
+    await user.type(within(dialog).getByLabelText('Title'), 'Run');
+    await user.click(within(dialog).getByRole('button', { name: 'Create goal' }));
+
+    expect(await within(dialog).findByRole('button', { name: 'Create goal' })).toBeEnabled();
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('closes the form without saving when cancelled', async () => {

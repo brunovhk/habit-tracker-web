@@ -1,7 +1,7 @@
-/** Chart colors: one accent for the series that matters, a quiet gray for context. */
+/** Chart colors: indigo for the series that matters, amber for the record (3.2:1 on white). */
 export const CHART_COLORS = {
   accent: '#4f46e5', // indigo-600
-  context: '#cbd5e1', // slate-300
+  record: '#d97706', // amber-600
   grid: '#e2e8f0', // slate-200
   text: '#475569', // slate-600
 } as const;

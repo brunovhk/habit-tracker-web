@@ -69,7 +69,7 @@ export function StreakChart({ data }: { data: readonly StreakDatum[] }) {
             <Bar
               dataKey="longest"
               name="Longest streak"
-              fill={CHART_COLORS.context}
+              fill={CHART_COLORS.record}
               barSize={10}
               radius={[0, 4, 4, 0]}
             />

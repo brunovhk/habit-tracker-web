@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/Button';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { Dialog } from '@/shared/components/Dialog';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { cn } from '@/shared/utils/cn';
 import { GoalCard } from '../components/GoalCard';
 import { GoalForm } from '../components/GoalForm';
@@ -36,6 +37,7 @@ const EMPTY_COPY: Record<GoalFilter, { title: string; description: string }> = {
 };
 
 export function GoalsPage() {
+  usePageTitle('Goals');
   const { user } = useAuth();
   const [filter, setFilter] = useState<GoalFilter>('active');
   const [editing, setEditing] = useState<Goal | 'new' | null>(null);

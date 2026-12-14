@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { API_URL, signedInHandlers } from '@/test/api';
+import { API_URL, emptyStats, makeGoal, signedInHandlers } from '@/test/api';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -121,5 +121,56 @@ describe('mobile navigation drawer', () => {
 
     expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('keyboard and screen reader support', () => {
+  it('offers a skip link before the navigation', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
+
+    await user.tab();
+
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('does not steal focus on the first load', async () => {
+    renderApp();
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
+
+    expect(screen.getByRole('main')).not.toHaveFocus();
+  });
+
+  it('moves focus to the page and updates the title after navigating', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
+    expect(document.title).toBe('Dashboard · Habit Tracker');
+
+    await user.click(
+      within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+        name: 'Goals',
+      }),
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Goals' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
+    expect(document.title).toBe('Goals · Habit Tracker');
+  });
+
+  it('keeps one h1 per page and nests the goal titles under it', async () => {
+    server.use(
+      http.get(`${API_URL}/goals`, () => HttpResponse.json([makeGoal({ title: 'Read' })])),
+      http.get(`${API_URL}/goals/:id/check-ins`, () => HttpResponse.json([])),
+      http.get(`${API_URL}/goals/:id/stats`, () => HttpResponse.json(emptyStats)),
+    );
+    renderApp('/goals');
+
+    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Read' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
   });
 });

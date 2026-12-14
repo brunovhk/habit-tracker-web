@@ -8,6 +8,14 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
 
+/* One visible focus style for everything a keyboard can reach; components may refine it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-600);
+    outline-offset: 2px;
+  }
+}
+
 /* The mobile navigation slides in; people who ask for reduced motion get it instantly. */
 @keyframes drawer-in {
   from {

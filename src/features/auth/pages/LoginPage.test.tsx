@@ -14,6 +14,12 @@ async function openLogin() {
 }
 
 describe('LoginPage', () => {
+  it('titles the tab for the page', async () => {
+    await openLogin();
+
+    expect(document.title).toBe('Sign in · Habit Tracker');
+  });
+
   it('shows inline validation without calling the API', async () => {
     const user = await openLogin();
     let called = false;

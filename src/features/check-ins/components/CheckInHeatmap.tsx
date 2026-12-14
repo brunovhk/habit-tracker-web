@@ -213,7 +213,7 @@ export function CheckInHeatmap({ goalId, timezone, createdAt }: CheckInHeatmapPr
                     state === 'missed' && 'bg-slate-100 text-slate-600',
                     state === 'loading' &&
                       'animate-pulse bg-slate-100 text-slate-500 motion-reduce:animate-none',
-                    state === 'upcoming' && 'border border-dashed border-slate-200 text-slate-400',
+                    state === 'upcoming' && 'border border-dashed border-slate-300 text-slate-500',
                     day === today && 'ring-2 ring-slate-900 ring-offset-2',
                   )}
                 >

@@ -34,5 +34,5 @@ export async function createGoal(page: Page, title: string): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'New goal' });
   await dialog.getByLabel('Title').fill(title);
   await dialog.getByRole('button', { name: 'Create goal' }).click();
-  await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
 }

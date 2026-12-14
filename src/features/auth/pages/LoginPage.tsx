@@ -8,8 +8,10 @@ import { TextField } from '@/shared/components/TextField';
 import { FormError } from '@/shared/components/FormError';
 import { useLogin } from '../hooks/useAuthMutations';
 import { loginSchema, type LoginValues } from '../schemas/auth.schemas';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
 export function LoginPage() {
+  usePageTitle('Sign in');
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
   const {

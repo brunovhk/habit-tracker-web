@@ -37,6 +37,18 @@ afterEach(() => {
 });
 
 describe('CheckInHeatmap', () => {
+  it('keeps upcoming day numbers readable (slate-500 on white is 4.76:1, slate-400 was 2.56:1)', async () => {
+    server.use(checkInsFor({}));
+    renderHeatmap();
+
+    const upcoming = await screen.findByRole('gridcell', {
+      name: 'Monday, December 14, 2026: upcoming',
+    });
+
+    expect(upcoming).toHaveClass('text-slate-500');
+    expect(upcoming).not.toHaveClass('text-slate-400');
+  });
+
   it('does not call past days missed while the month is still loading', async () => {
     server.use(
       http.get(`${API_URL}/goals/${GOAL}/check-ins`, async () => {

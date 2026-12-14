@@ -10,10 +10,12 @@ import { useRegister } from '../hooks/useAuthMutations';
 import { TimezoneField } from '@/shared/components/TimezoneField';
 import { detectTimezone } from '@/shared/utils/timezones';
 import { registerSchema, type RegisterValues } from '../schemas/auth.schemas';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
 const FIELDS = ['name', 'email', 'password', 'timezone'] as const;
 
 export function RegisterPage() {
+  usePageTitle('Create account');
   const registerAccount = useRegister();
   const [formError, setFormError] = useState<string | null>(null);
   const {

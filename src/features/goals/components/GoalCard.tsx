@@ -50,11 +50,11 @@ export function GoalCard({ goal, userTimezone, onEdit, onToggleArchive, onDelete
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-base font-semibold break-words">
+          <h2 className="line-clamp-2 text-base font-semibold break-words">
             <Link to={`/goals/${goal.id}`} className="hover:underline">
               {goal.title}
             </Link>
-          </h3>
+          </h2>
           {goal.description && <p className="mt-1 text-sm text-slate-600">{goal.description}</p>}
         </div>
         <div className="flex shrink-0">

@@ -12,6 +12,7 @@ import { useGoalsStats } from '@/features/stats/hooks/useGoalsStats';
 import { Button } from '@/shared/components/Button';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { daysInARow } from '@/shared/utils/format';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { effectiveTimezone, monthOf, todayIn } from '@/shared/utils/dates';
 import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { summarize } from '../utils/summary';
@@ -26,6 +27,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export function DashboardPage() {
+  usePageTitle('Dashboard');
   const { user } = useAuth();
   const userTimezone = user?.timezone ?? 'UTC';
   const goalsQuery = useGoals('active');

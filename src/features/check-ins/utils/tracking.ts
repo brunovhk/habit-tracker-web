@@ -36,3 +36,18 @@ export function trackGoal(
 export function goalsOnDay(tracked: readonly TrackedGoal[], day: string): TrackedGoal[] {
   return tracked.filter((item) => day >= item.start && day <= item.today);
 }
+
+/** For every day, the ids of the goals that were checked in. */
+export function checkedByDay(
+  byGoal: ReadonlyMap<string, readonly CheckIn[]>,
+): Map<string, Set<string>> {
+  const result = new Map<string, Set<string>>();
+  byGoal.forEach((checkIns, goalId) => {
+    checkIns.forEach((checkIn) => {
+      const goals = result.get(checkIn.date) ?? new Set<string>();
+      goals.add(goalId);
+      result.set(checkIn.date, goals);
+    });
+  });
+  return result;
+}

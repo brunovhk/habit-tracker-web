@@ -10,6 +10,7 @@ import {
   GoalDetailPage,
   GoalsPage,
   HistoryPage,
+  InsightsPage,
   LoginPage,
   RegisterPage,
 } from './lazy-pages';
@@ -48,6 +49,7 @@ export const routes: RouteObject[] = [
                   { path: 'goals/:goalId', element: <GoalDetailPage /> },
                   { path: 'calendar', element: <CalendarPage /> },
                   { path: 'history', element: <HistoryPage /> },
+                  { path: 'insights', element: <InsightsPage /> },
                   { path: 'achievements', element: <AchievementsPage /> },
                 ],
               },

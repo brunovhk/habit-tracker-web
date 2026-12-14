@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChartColumn,
   History as HistoryIcon,
   LayoutDashboard,
   LogOut,
@@ -33,6 +34,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Goals', to: '/goals', icon: Target },
   { label: 'Calendar', to: '/calendar', icon: CalendarDays },
   { label: 'History', to: '/history', icon: HistoryIcon },
+  { label: 'Insights', to: '/insights', icon: ChartColumn },
   { label: 'Achievements', to: '/achievements', icon: Trophy },
 ];
 

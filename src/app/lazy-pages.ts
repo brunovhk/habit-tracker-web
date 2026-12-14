@@ -27,3 +27,6 @@ export const AchievementsPage = lazy(() =>
     default: m.AchievementsPage,
   })),
 );
+export const InsightsPage = lazy(() =>
+  import('@/features/insights/pages/InsightsPage').then((m) => ({ default: m.InsightsPage })),
+);

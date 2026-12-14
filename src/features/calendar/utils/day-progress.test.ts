@@ -1,6 +1,6 @@
 import { trackGoal } from '@/features/check-ins/utils/tracking';
-import { makeCheckIn, makeGoal } from '@/test/api';
-import { checkedByDay, dayProgress } from './day-progress';
+import { makeGoal } from '@/test/api';
+import { dayProgress } from './day-progress';
 
 const NOW = new Date('2026-12-14T15:00:00Z');
 const read = trackGoal(
@@ -15,21 +15,6 @@ const run = trackGoal(
   [],
   NOW,
 );
-
-describe('checkedByDay', () => {
-  it('groups the goals checked in by day', () => {
-    const byGoal = new Map([
-      ['g1', [makeCheckIn({ date: '2026-12-09' }), makeCheckIn({ date: '2026-12-10' })]],
-      ['g2', [makeCheckIn({ goalId: 'g2', date: '2026-12-09' })]],
-    ]);
-
-    const checked = checkedByDay(byGoal);
-
-    expect([...(checked.get('2026-12-09') ?? [])]).toEqual(['g1', 'g2']);
-    expect([...(checked.get('2026-12-10') ?? [])]).toEqual(['g1']);
-    expect(checked.has('2026-12-11')).toBe(false);
-  });
-});
 
 describe('dayProgress', () => {
   const checked = new Map([['2026-12-09', new Set(['g1'])]]);

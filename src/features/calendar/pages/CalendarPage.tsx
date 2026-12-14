@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { normalizeError } from '@/core/http/api-error';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useGoalsCheckIns } from '@/features/check-ins/hooks/useGoalsCheckIns';
-import { trackGoal } from '@/features/check-ins/utils/tracking';
+import { checkedByDay, trackGoal } from '@/features/check-ins/utils/tracking';
 import { useGoals } from '@/features/goals/hooks/useGoals';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
@@ -17,7 +17,7 @@ import { monthGrid } from '@/shared/utils/calendar';
 import { monthOf, todayIn } from '@/shared/utils/dates';
 import { DayCell } from '../components/DayCell';
 import { DayPanel } from '../components/DayPanel';
-import { checkedByDay, dayProgress } from '../utils/day-progress';
+import { dayProgress } from '../utils/day-progress';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 

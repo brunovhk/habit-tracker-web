@@ -116,16 +116,20 @@ export function AppShell() {
   return (
     <div className="min-h-screen md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
       <SkipLink />
-      <aside className="hidden flex-col justify-between border-r border-slate-200/80 bg-white p-4 md:flex">
-        <div>
-          <div className="mb-6 px-3 py-2">
-            <Brand />
+      {/* The column stretches with the page so its border and background reach the bottom, while
+          the content inside stays one viewport tall: the user panel never leaves the screen. */}
+      <aside className="hidden border-r border-slate-200/80 bg-white md:block">
+        <div className="sticky top-0 flex h-dvh flex-col justify-between overflow-y-auto p-4">
+          <div>
+            <div className="mb-6 px-3 py-2">
+              <Brand />
+            </div>
+            <nav aria-label="Main navigation">
+              <NavLinks />
+            </nav>
           </div>
-          <nav aria-label="Main navigation">
-            <NavLinks />
-          </nav>
+          <UserPanel />
         </div>
-        <UserPanel />
       </aside>
 
       <div className="flex min-w-0 flex-col">

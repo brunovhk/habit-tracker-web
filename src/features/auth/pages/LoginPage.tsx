@@ -2,10 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
+import { env, getDemoAccount } from '@/core/config/env';
 import { normalizeError } from '@/core/http/api-error';
 import { Button } from '@/shared/components/Button';
 import { TextField } from '@/shared/components/TextField';
 import { FormError } from '@/shared/components/FormError';
+import { DemoAccount } from '../components/DemoAccount';
 import { useLogin } from '../hooks/useAuthMutations';
 import { loginSchema, type LoginValues } from '../schemas/auth.schemas';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
@@ -17,11 +19,14 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  const demo = getDemoAccount(env);
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
@@ -61,6 +66,18 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+
+      {demo ? (
+        <DemoAccount
+          email={demo.email}
+          password={demo.password}
+          onUse={() => {
+            setFormError(null);
+            setValue('email', demo.email, { shouldDirty: true, shouldValidate: true });
+            setValue('password', demo.password, { shouldDirty: true, shouldValidate: true });
+          }}
+        />
+      ) : null}
 
       <p className="mt-6 text-center text-sm text-slate-600">
         New here?{' '}

@@ -20,6 +20,12 @@ describe('LoginPage', () => {
     expect(document.title).toBe('Sign in · Habit Tracker');
   });
 
+  it('offers no demo account when none is configured', async () => {
+    await openLogin();
+
+    expect(screen.queryByRole('heading', { name: 'Try the demo' })).not.toBeInTheDocument();
+  });
+
   it('shows inline validation without calling the API', async () => {
     const user = await openLogin();
     let called = false;

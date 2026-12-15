@@ -88,6 +88,17 @@ Open http://localhost:5173, create an account (or sign in as the demo user), add
 
 The browser only talks to its own origin: the dev server forwards `/api/*` to the API (`http://localhost:3000` by default; set `API_PROXY_TARGET` to use another address). That is why the API does not need CORS, and the proxy also rewrites the refresh cookie path so the browser sends it back.
 
+### Demo account on the sign-in page
+
+For a public deployment you can offer visitors a ready-made account. Set both variables at build time and the sign-in page shows a **Try the demo** card with a button that fills the form:
+
+```bash
+VITE_DEMO_EMAIL=demo@example.com
+VITE_DEMO_PASSWORD=<the password given to the seed>
+```
+
+Leave them unset and the card is not shown. Because the values end up in the bundle, use only a throwaway account with fictional data (the seed in `habit-tracker-api` creates one), and re-run the seed now and then to reset what visitors changed.
+
 ## Scripts
 
 | Command                                   | What it does                                                                          |
@@ -131,7 +142,7 @@ scripts/      the README screenshot script
 - The **access token lives in memory only**. The **refresh token is an `HttpOnly`, `SameSite` cookie** the page cannot read, and nothing sensitive is written to `localStorage`.
 - A `401` triggers a **single-flight silent refresh**: concurrent requests wait for one refresh call and are replayed with the new token, so there are no refresh storms. A failed refresh signs the user out.
 - A `429` (rate limit) shows one toast, with the wait time when the API sends `Retry-After`, and is never retried blindly.
-- No secrets in the bundle: the only `VITE_*` variable is the public API path.
+- No secrets in the bundle: the `VITE_*` variables are the public API path and, optionally, a public demo account (see below).
 - A crashed page falls back to a recoverable screen instead of a blank one.
 
 ## Testing

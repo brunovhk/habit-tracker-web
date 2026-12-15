@@ -14,5 +14,6 @@ export default defineConfig({
     command: `npm run dev -- --port ${String(PORT)}`,
     url: `http://localhost:${String(PORT)}`,
     reuseExistingServer: true,
+    env: { VITE_DEMO_EMAIL: 'demo@example.com', VITE_DEMO_PASSWORD: 'demo-pass-123' },
   },
 });

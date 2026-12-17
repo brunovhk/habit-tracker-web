@@ -1,6 +1,6 @@
 # Deploy with Docker Compose
 
-One Compose project runs the database, the API, the web app and the demo seed. A reverse proxy on the host serves the web app and the API on two subdomains over HTTPS.
+One Compose project runs the database, the API and the web app. A reverse proxy on the host serves the web app and the API on two subdomains over HTTPS.
 
 The examples use `habit-tracker.example.com` and `habit-tracker-api.example.com`. Use your own names, and keep both under the same root domain: the sign-in cookie is `SameSite=Strict`.
 
@@ -27,7 +27,11 @@ docker compose up -d --build
 
 A server panel with a Compose screen works too: paste the two files there.
 
-The first run builds the images and takes a few minutes. The `seed` container exiting with code 0 is expected.
+The first run builds the images and takes a few minutes. Then create the demo account:
+
+```bash
+docker exec habit-tracker-api-1 npm run db:seed:prod
+```
 
 ## 3. Reverse proxy and HTTPS
 
@@ -61,4 +65,10 @@ git -C /srv/habit-tracker/habit-tracker-web pull
 docker compose up -d --build
 ```
 
-This also resets the demo account. To reset it at any time, run `docker compose run --rm seed`, for example from a cron job.
+## Resetting the demo account
+
+Visitors share the demo account. The seed command deletes and recreates that account only, with a history that ends today, so schedule it once a day, for example in cron:
+
+```cron
+0 4 * * * docker exec habit-tracker-api-1 npm run db:seed:prod
+```

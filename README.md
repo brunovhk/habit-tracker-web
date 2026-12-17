@@ -101,7 +101,7 @@ Leave them unset and the card is not shown. Because the values end up in the bun
 
 ## Deploy
 
-[`deploy/`](deploy/README.md) has a Docker Compose file that runs the database, the API, this app and the demo account, with a step-by-step guide.
+[`deploy/`](deploy/README.md) has a Docker Compose file that runs the database, the API and this app, with a step-by-step guide.
 
 ## Scripts
 

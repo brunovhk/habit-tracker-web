@@ -1,0 +1,76 @@
+# Habit Tracker: database, API, web app and demo seed.
+# Use it with a .env filled in from compose.env.example. See README.md in this folder.
+name: habit-tracker
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # No published port: only the other containers can reach the database.
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ${API_DIR:?set API_DIR}
+    image: habit-tracker-api:prod
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      CORS_ORIGIN: ${WEB_URL:?set WEB_URL}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
+    # Loopback only: the outside world goes through the reverse proxy, which the rate limit relies on.
+    ports:
+      - '127.0.0.1:${API_LOCAL_PORT:-18100}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Runs once on every deploy and exits: recreates the demo account (and only that account).
+  seed:
+    build:
+      context: ${API_DIR}
+      # The production image has no TypeScript tooling; the build stage does.
+      target: build
+    image: habit-tracker-api:seed
+    command: ['npx', 'prisma', 'db', 'seed']
+    restart: 'no'
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      SEED_USER_PASSWORD: ${DEMO_PASSWORD:?}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ${WEB_DIR:?set WEB_DIR}
+      args:
+        VITE_API_BASE_URL: ${API_URL:?set API_URL}
+        VITE_DEMO_EMAIL: demo@example.com
+        VITE_DEMO_PASSWORD: ${DEMO_PASSWORD}
+    image: habit-tracker-web:prod
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${WEB_LOCAL_PORT:-18101}:80'
+
+volumes:
+  postgres-data:

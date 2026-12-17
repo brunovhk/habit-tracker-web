@@ -99,6 +99,10 @@ VITE_DEMO_PASSWORD=<the password given to the seed>
 
 Leave them unset and the card is not shown. Because the values end up in the bundle, use only a throwaway account with fictional data (the seed in `habit-tracker-api` creates one), and re-run the seed now and then to reset what visitors changed.
 
+## Deploy
+
+[`deploy/`](deploy/README.md) has a Docker Compose file that runs the database, the API, this app and the demo account, with a step-by-step guide.
+
 ## Scripts
 
 | Command                                   | What it does                                                                          |

@@ -57,12 +57,23 @@ HTTPS is required: in production the sign-in cookie is only sent over a secure c
 
 ## Updating
 
-Pull both repositories, then rebuild from the directory of the Compose project:
+Pull both repositories first: the images are built from the files on the server, so merging on GitHub or deleting an image does not bring new code.
 
 ```bash
 git -C /srv/habit-tracker/habit-tracker-api pull
 git -C /srv/habit-tracker/habit-tracker-web pull
+```
+
+Then rebuild from the directory of the Compose project, so the containers are recreated from the new code:
+
+```bash
 docker compose up -d --build
+```
+
+A server panel may keep that directory readable by root only. In that case run the command as root from inside it, and stop if the `cd` fails, so it cannot pick up another Compose file:
+
+```bash
+sudo sh -c 'cd "$0" && docker compose up -d --build' "/path/to/the/compose/project"
 ```
 
 ## Resetting the demo account
